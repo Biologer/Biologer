@@ -13,8 +13,10 @@ class ClearLocaleOnDefault
         $defaultLocale = LaravelLocalization::getDefaultLocale();
 
         if ($urlLocale === $defaultLocale) {
-            session()->forget('locale');
-            \Cookie::queue(\Cookie::forget('locale'));
+            if (session()->has('locale') || $request->cookies->has('locale')) {
+                session()->put('locale', $defaultLocale);
+                $request->cookies->set('locale', $defaultLocale);
+            }
         }
 
         $response = $next($request);
