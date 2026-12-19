@@ -25,7 +25,7 @@
         $pageSlug .= 'index.html';
         }
 
-        $biologerOrgUrl = 'https://biologer.org/' . $prefix . $pageSlug;
+        $biologerOrgUrl = 'https://info.biologer.org/' . $prefix . $pageSlug;
         @endphp
 
         <div class="columns is-vcentered">
@@ -40,7 +40,7 @@
                 </div>
             </div>
 
-            {{-- COLUMN 2: Link to Biologer.org --}}
+            {{-- COLUMN 2: Link to info.biologer.org --}}
             <div class="column is-one-third">
                 <div class="box has-background-info-light has-text-centered" style="height: 100%; padding: 2rem;">
                     <p class="is-size-6 mb-4">
