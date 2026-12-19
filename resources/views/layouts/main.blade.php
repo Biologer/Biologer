@@ -1,7 +1,8 @@
 @extends('layouts.master')
 
 @section('body')
-<nz-navbar inline-template>
+<nz-navbar></nz-navbar>
+<script type="text/x-template" id="navbar-template">
     <nav class="navbar shadow border-t-4 border-primary">
         <div class="container is-fluid">
             <div class="navbar-brand">
@@ -106,7 +107,7 @@
             </div>
         </div>
     </nav>
-</nz-navbar>
+</script>
 
 <div class="flex-1">
     @if(session('status'))

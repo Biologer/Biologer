@@ -38,8 +38,8 @@
 
                     <nz-registration-form
                         :init-password-error="{{ json_encode($errors->first('password')) }}"
-                        inline-template
-                    >
+                    ></nz-registration-form>
+                    <script type="text/x-template" id="registration-form-template">
                         <div class="box border-t-4 border-primary" inline-component>
                             <form action="{{ route('register') }}" method="POST">
                                 {{ csrf_field() }}
@@ -190,7 +190,7 @@
                                 </div>
                             </form>
                         </div>
-                    </nz-registration-form>
+                    </script>
                 </div>
             </div>
         </div>

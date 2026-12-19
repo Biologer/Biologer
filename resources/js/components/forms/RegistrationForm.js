@@ -1,6 +1,10 @@
 export default {
   name: 'nzRegistrationForm',
 
+  // The markup lives in the register blade as an x-template script, because
+  // the inline-template attribute was removed in Vue 3.
+  template: '#registration-form-template',
+
   props: {
     initPasswordError: String,
   },
