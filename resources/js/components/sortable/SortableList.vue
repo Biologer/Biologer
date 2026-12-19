@@ -16,7 +16,7 @@ function move(items, oldIndex, newIndex) {
 
 export default {
   props: {
-    value: {
+    modelValue: {
       required: true,
     },
     itemClass: {
@@ -33,8 +33,8 @@ export default {
     }
   },
   render() {
-    return this.$scopedSlots.default({
-      items: this.value,
+    return this.$slots.default({
+      items: this.modelValue,
     })
   },
   mounted() {
@@ -45,12 +45,16 @@ export default {
         constrainDimensions: true,
       },
     }).on('sortable:stop', ({ oldIndex, newIndex }) => {
-      this.$emit('input', move(this.value, oldIndex, newIndex))
+      this.$emit('update:modelValue', move(this.modelValue, oldIndex, newIndex))
     })
 
-    this.$once('hook:beforeDestroy', () => {
-      sortable.destroy()
-    })
+    this.sortableInstance = sortable
+  },
+
+  beforeUnmount() {
+    if (this.sortableInstance) {
+      this.sortableInstance.destroy()
+    }
   }
 }
 </script>

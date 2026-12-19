@@ -16,7 +16,7 @@
     </div>
 
     <div v-else>
-      <b-notification type="is-success" :active.sync="showSuccessMessage">
+      <b-notification type="is-success" v-model="showSuccessMessage">
         {{ trans('imports.success') }}
       </b-notification>
 
@@ -87,7 +87,7 @@
       :data="validationErrors"
       :paginated="true"
       :per-page="30"
-      :current-page.sync="currentErrorsPage"
+      v-model:current-page="currentErrorsPage"
       class="is-danger"
     >
       <b-table-column field="row" :label="trans('labels.imports.row_number')" numeric v-slot="{ row }">

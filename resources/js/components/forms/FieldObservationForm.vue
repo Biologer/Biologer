@@ -144,7 +144,7 @@
           icon="tag"
           :placeholder="trans('labels.field_observations.types_placeholder')"
           @typing="onTypeTyping"
-          @keyup.native.delete="onTypeBackspace"
+          @keyup.delete="onTypeBackspace"
           open-on-focus
         >
           <template v-slot:default="props">
@@ -202,11 +202,13 @@
             :type="form.errors.has('found_on') ? 'is-danger' : null"
             :message="form.errors.has('found_on') ? form.errors.first('found_on') : null"
           >
-            <label for="found_on" class="label" slot="label">
-              <span class="is-dashed" v-tooltip="{content: trans('labels.literature_observations.found_on_tooltip')}">
+            <template v-slot:label>
+<label for="found_on" class="label">
+              <b-tooltip :label="trans('labels.literature_observations.found_on_tooltip')" class="is-dashed">
                 {{ trans('labels.literature_observations.found_on') }}
-              </span>
+              </b-tooltip>
             </label>
+</template>
 
             <b-input id="found_on" name="found_on" v-model="form.found_on"/>
           </b-field>
@@ -240,11 +242,13 @@
             :type="form.errors.has('project') ? 'is-danger' : null"
             :message="form.errors.has('project') ? form.errors.first('project') : null"
           >
-            <label for="project" class="label" slot="label">
-              <span class="is-dashed" v-tooltip="{content: trans('labels.literature_observations.project_tooltip')}">
+            <template v-slot:label>
+<label for="project" class="label">
+              <b-tooltip :label="trans('labels.literature_observations.project_tooltip')" class="is-dashed">
                 {{ trans('labels.literature_observations.project') }}
-              </span>
+              </b-tooltip>
             </label>
+</template>
 
             <b-input id="project" name="project" v-model="form.project"/>
           </b-field>
@@ -315,6 +319,7 @@
 
     <hr>
 
+    <b-tooltip :label="trans('labels.field_observations.save_tooltip')">
     <button
       type="submit"
       class="button is-primary"
@@ -322,11 +327,12 @@
           'is-loading': submittingWithRedirect
       }"
       @click.prevent="submitWithRedirect"
-      v-tooltip="{content: trans('labels.field_observations.save_tooltip')}"
     >
       {{ trans('buttons.save') }}
     </button>
+    </b-tooltip>
 
+    <b-tooltip :label="trans('labels.field_observations.save_more_tooltip')">
     <button
       type="submit"
       class="button is-primary"
@@ -336,10 +342,10 @@
       }"
       @click.prevent="submitWithoutRedirect"
       v-if="submitMore"
-      v-tooltip="{content: trans('labels.field_observations.save_more_tooltip')}"
     >
       {{ trans('buttons.save_more') }}
     </button>
+    </b-tooltip>
 
     <a :href="cancelUrl" class="button is-text" @click="onCancel">{{ trans('buttons.cancel') }}</a>
   </form>

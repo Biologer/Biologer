@@ -2,7 +2,7 @@
   <sortable-list v-model="allColumns" class="columns-picker">
     <div class="panel" slot-scope="{ items }">
       <div class="panel-heading">
-        <b-checkbox :value="allChecked" @change.native="checkAll" />{{ title }}
+        <b-checkbox :model-value="allChecked" @update:model-value="checkAll" />{{ title }}
       </div>
       <sortable-item v-for="(item) in items" :key="item.value">
         <div class="panel-block">
@@ -36,7 +36,7 @@ export default {
   },
 
   props: {
-    value: {
+    modelValue: {
       type: Array,
       default: () =>[]
     },
@@ -55,7 +55,7 @@ export default {
   data() {
     return {
       allColumns: this.columns,
-      checkedColumns: _uniq(this.value.concat(this.columns.filter((column) => column.required).map((column) => column.value))),
+      checkedColumns: _uniq(this.modelValue.concat(this.columns.filter((column) => column.required).map((column) => column.value))),
     }
   },
 
@@ -78,14 +78,14 @@ export default {
     checked: {
       immediate: true,
       handler() {
-        this.$emit('input', this.checked)
+        this.$emit('update:modelValue', this.checked)
       }
     }
   },
 
   methods: {
-    checkAll(event) {
-      if (event.target.checked) {
+    checkAll(checked) {
+      if (checked) {
         this.checkedColumns = this.allColumns.map((column) => column.value)
       } else {
         this.checkedColumns = this.required.map((column) => column.value)

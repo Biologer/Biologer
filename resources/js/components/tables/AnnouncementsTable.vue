@@ -20,13 +20,13 @@
     >
       <template #top-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>
       <template #bottom-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>
@@ -51,7 +51,7 @@
 
       <b-table-column field="created_at" :label="trans('labels.created_at')" sortable>
         <template #default="{ row }">
-          {{ row.created_at | formatDateTime }}
+          {{ formatDateTime(row.created_at) }}
         </template>
         <template #header="{ column }">
           <nz-sortable-column-header :column="column" :sort="{ field: sortField, order: sortOrder }" />
@@ -140,6 +140,11 @@ export default {
   },
 
   methods: {
+    formatDateTime(dateTime) {
+      const d = dayjs(dateTime)
+      return d.isValid() ? d.format('D.M.YYYY HH:mm') : ''
+    },
+
     loadAsyncData() {
       this.loading = true
 
@@ -241,11 +246,5 @@ export default {
     }
   },
 
-  filters: {
-    formatDateTime(dateTime) {
-      const d = dayjs(dateTime)
-      return d.isValid() ? d.format('D.M.YYYY HH:mm') : ''
-    }
-  }
 }
 </script>

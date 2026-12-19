@@ -117,14 +117,13 @@
           :type="form.errors.has('citation') ? 'is-danger' : null"
           :message="form.errors.has('citation') ? form.errors.first('citation') : null"
         >
-          <label for="citation" class="label" slot="label">
-            <span
-              class="is-dashed"
-              v-tooltip="{content: trans('labels.publications.citation_tooltip')}"
-            >
+          <template v-slot:label>
+<label for="citation" class="label">
+            <b-tooltip :label="trans('labels.publications.citation_tooltip')" class="is-dashed">
               {{ trans('labels.publications.citation') }}
-            </span>
+            </b-tooltip>
           </label>
+</template>
 
           <b-input id="citation" type="textarea" name="citation" v-model="form.citation" expanded />
         </b-field>

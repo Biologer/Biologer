@@ -56,7 +56,7 @@ export default {
     document.addEventListener('keyup', this.registerKeyListener)
   },
 
-  beforeDestroy() {
+  beforeUnmount() {
     document.removeEventListener('keyup', this.registerKeyListener)
   },
 

@@ -34,14 +34,15 @@
 
 <script>
 import Croppr from '@/Croppr'
-import bModal from 'buefy/src/components/modal/Modal'
 
 export default {
   name: 'nzImageCropModal',
 
-  mixins: [bModal],
-
   props: {
+    modelValue: {
+      type: Boolean,
+      default: false
+    },
     canCancel: {
       type: [Array, Boolean],
       default: () => ['escape', 'x']
@@ -54,7 +55,19 @@ export default {
     return {
 			croppr: null,
       newCrop: this.crop,
-      preserveRatio: false
+      preserveRatio: false,
+      animation: 'zoom-out'
+    }
+  },
+
+  computed: {
+    /**
+     * Visibility is controlled by the parent through v-model.
+     *
+     * @return {Boolean}
+     */
+    isActive() {
+      return this.modelValue
     }
   },
 
@@ -63,7 +76,7 @@ export default {
     document.addEventListener('keyup', this.ctrlIsNotPressed)
   },
 
-  beforeDestroy() {
+  beforeUnmount() {
     document.removeEventListener('keydown', this.ctrlIsPressed)
     document.removeEventListener('keyup', this.ctrlIsNotPressed)
   },
@@ -93,6 +106,13 @@ export default {
   },
 
   methods: {
+    /**
+     * Hide the modal through v-model.
+     */
+    cancel() {
+      this.$emit('update:modelValue', false)
+    },
+
     handleScroll() {
       if (typeof window === 'undefined') return
 
@@ -115,7 +135,7 @@ export default {
     cropImage() {
       this.$emit('update:crop', this.newCrop)
 
-      this.close()
+      this.$emit('update:modelValue', false)
     },
 
     ctrlIsPressed(e) {

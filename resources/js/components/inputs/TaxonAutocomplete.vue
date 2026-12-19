@@ -9,18 +9,18 @@
       <img width="32" :src="this.selected.thumbnail_url" v-if="haveThumbnail" />
       <b-autocomplete
         ref="autocomplete"
-        :value="value"
+        :model-value="modelValue"
         :data="data"
         field="name"
         :loading="loading"
-        @input="onInput"
+        @update:model-value="onInput"
         @select="onSelect"
         :icon="icon"
         :placeholder="placeholder"
         expanded
         :disabled="disabled"
         :autofocus="autofocus"
-        @keydown.native.enter="enterPressed"
+        @keydown.enter="enterPressed"
         :class="[selected ? 'has-icon-success' : '']"
         check-infinite-scroll
         @infinite-scroll="loadMore"
@@ -70,7 +70,7 @@ export default {
       type: String,
       default: () => route("api.taxa.index"),
     },
-    value: {
+    modelValue: {
       type: String,
       default: "",
     },
@@ -112,12 +112,12 @@ export default {
 
   methods: {
     fetchData: _debounce(function () {
-      if (!this.value || this.isLastPage) return
+      if (!this.modelValue || this.isLastPage) return
 
       this.loading = true
 
       let params = {
-        name: this.value,
+        name: this.modelValue,
         limit: 20,
         page: this.page
       }
@@ -150,7 +150,7 @@ export default {
         this.onSelect(null)
       }
 
-      this.$emit('input', value)
+      this.$emit('update:modelValue', value)
 
       this.page = 1
       this.data = []

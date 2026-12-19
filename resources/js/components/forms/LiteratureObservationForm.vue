@@ -29,7 +29,7 @@
         :error="form.errors.has('is_original_data')"
         :message="form.errors.has('is_original_data') ? form.errors.first('is_original_data') : null"
       >
-        <b-select :value="form.is_original_data" @input="handleIsOriginalDataInput" expanded>
+        <b-select :model-value="form.is_original_data" @update:model-value="handleIsOriginalDataInput" expanded>
           <option :value="true">{{ trans('labels.literature_observations.original_data') }}</option>
           <option :value="false">{{ trans('labels.literature_observations.citation') }}</option>
         </b-select>
@@ -297,11 +297,13 @@
           :type="form.errors.has('found_on') ? 'is-danger' : null"
           :message="form.errors.has('found_on') ? form.errors.first('found_on') : null"
         >
-          <label for="found_on" class="label" slot="label">
-            <span class="is-dashed" v-tooltip="{content: trans('labels.literature_observations.found_on_tooltip')}">
+          <template v-slot:label>
+<label for="found_on" class="label">
+            <b-tooltip :label="trans('labels.literature_observations.found_on_tooltip')" class="is-dashed">
               {{ trans('labels.literature_observations.found_on') }}
-            </span>
+            </b-tooltip>
           </label>
+</template>
 
           <b-input id="found_on" name="found_on" v-model="form.found_on"/>
         </b-field>
@@ -328,9 +330,9 @@
           <div class="column">
             <div class="field">
               <label for="project" class="label">
-                <span class="is-dashed" v-tooltip="{content: trans('labels.literature_observations.project_tooltip')}">
+                <b-tooltip :label="trans('labels.literature_observations.project_tooltip')" class="is-dashed">
                   {{ trans('labels.literature_observations.project') }}
-                </span>
+                </b-tooltip>
               </label>
 
               <b-input id="project" name="project" v-model="form.project"/>
@@ -380,6 +382,7 @@
 
     <hr>
 
+    <b-tooltip :label="trans('labels.literature_observations.save_tooltip')">
     <button
       type="submit"
       class="button is-primary"
@@ -387,11 +390,12 @@
         'is-loading': submittingWithRedirect
       }"
       @click.prevent="submitWithRedirect"
-      v-tooltip="{content: trans('labels.literature_observations.save_tooltip')}"
     >
       {{ trans('buttons.save') }}
     </button>
+    </b-tooltip>
 
+    <b-tooltip :label="trans('labels.literature_observations.save_more_tooltip')">
     <button
       type="submit"
       class="button is-primary"
@@ -401,10 +405,12 @@
       }"
       @click.prevent="submitWithoutRedirect"
       v-if="submitMore"
-      v-tooltip="{content: trans('labels.literature_observations.save_more_tooltip')}">
+    >
       {{ trans('buttons.save_more') }}
     </button>
+    </b-tooltip>
 
+    <b-tooltip :label="trans('labels.literature_observations.save_more_same_taxon_tooltip')">
     <button
       type="button"
       class="button is-primary"
@@ -414,9 +420,10 @@
       }"
       @click.prevent="submitWithoutRedirectWithSameTaxon"
       v-if="submitMoreWithSameTaxon"
-      v-tooltip="{content: trans('labels.literature_observations.save_more_same_taxon_tooltip')}">
+    >
       {{ trans('labels.literature_observations.save_more_same_taxon') }}
     </button>
+    </b-tooltip>
 
     <a :href="cancelUrl" class="button is-text" @click="onCancel">{{ trans('buttons.cancel') }}</a>
   </form>

@@ -258,13 +258,13 @@
         <b-input id="synonym_name" maxlength="50" v-model="synonym_name"
                  :placeholder="trans('labels.taxa.synonym_name')"
                  expanded
-                 v-on:keydown.native.enter.prevent="addSynonym"
+                 v-on:keydown.enter.prevent="addSynonym"
                  v-bind:disabled="taxonomy"
         />
         <b-input id="synonym_author" maxlength="50" v-model="synonym_author"
                  :placeholder="trans('labels.taxa.synonym_author')"
                  expanded
-                 v-on:keydown.native.enter.prevent="addSynonym"
+                 v-on:keydown.enter.prevent="addSynonym"
                  v-bind:disabled="taxonomy"
         />
 

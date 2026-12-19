@@ -5,7 +5,7 @@
       :id="inputId"
       type="hidden"
       :name="name"
-      :value="value"
+      :value="modelValue"
       ref="input"
     >
 
@@ -71,10 +71,7 @@
 
 
 <script>
-import Vue from "vue"
 import Trix from "trix"
-
-Vue.config.ignoredElements = ["trix-editor", "trix-toolbar"]
 
 function makeid() {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
@@ -90,7 +87,7 @@ export default {
 
   props: {
     name: String,
-    value: String,
+    modelValue: String,
     disabled: Boolean
   },
 
@@ -116,7 +113,7 @@ export default {
     });
   },
 
-  beforeDestroy() {
+  beforeUnmount() {
     this.$refs.trix.removeEventListener("trix-change", this.onInput)
   },
 
@@ -133,7 +130,7 @@ export default {
     },
 
     onInput(e) {
-      this.$emit("input", e.target.innerHTML)
+      this.$emit("update:modelValue", e.target.innerHTML)
     },
 
     focus() {

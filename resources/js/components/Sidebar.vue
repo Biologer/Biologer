@@ -77,7 +77,7 @@ export default {
     this.hasUnreadNotifications && this.load()
   },
 
-  beforeDestroy() {
+  beforeUnmount() {
     if (typeof window !== 'undefined') {
       document.removeEventListener('keyup', this.keyPress)
     }

@@ -17,9 +17,10 @@
       <div class="level-right" v-if="hasActions">
         <div class="level-item">
           <b-dropdown position="is-bottom-left">
-            <button
+            <template v-slot:trigger>
+<button
               class="button is-touch-full"
-              slot="trigger"
+             
             >
               <span>{{ trans('labels.actions') }}</span>
 
@@ -27,6 +28,7 @@
                 <i class="fa fa-angle-down"></i>
               </span>
             </button>
+</template>
 
             <b-dropdown-item
               @click="openExportModal"
@@ -112,17 +114,17 @@
       mobile-cards
 
       :checkable="hasActions"
-      :checked-rows.sync="checkedRows"
+      v-model:checked-rows="checkedRows"
     >
       <template #top-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>
       <template #bottom-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>

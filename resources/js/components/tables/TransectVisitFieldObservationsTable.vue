@@ -22,9 +22,10 @@
       <div class="level-right" v-if="hasActions">
         <div class="level-item">
           <b-dropdown position="is-bottom-left">
-            <button
+            <template v-slot:trigger>
+<button
               class="button is-touch-full"
-              slot="trigger"
+             
               :class="{'is-loading': actionRunning}"
             >
               <span>{{ trans('labels.actions') }}</span>
@@ -33,6 +34,7 @@
                 <i class="fa fa-angle-down"></i>
               </span>
             </button>
+</template>
 
             <b-dropdown-item
               :disabled="!checkedRows.length"
@@ -191,17 +193,17 @@
       mobile-cards
 
       :checkable="hasActions"
-      :checked-rows.sync="checkedRows"
+      v-model:checked-rows="checkedRows"
     >
       <template #top-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>
       <template #bottom-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>
@@ -502,6 +504,20 @@ export default {
 
 
   methods: {
+    /**
+     * Filter to truncate string, accepts a length parameter
+     */
+    truncate(value, length) {
+      return value.length > length
+        ? value.substr(0, length) + '...'
+        : value
+    },
+
+    formatDateTime(dateTime) {
+      const d = dayjs(dateTime)
+      return d.isValid() ? d.format('D.M.YYYY HH:mm') : ''
+    },
+
     loadAsyncData() {
       this.loading = true
       this.checkedRows = []
@@ -834,15 +850,5 @@ export default {
     }
   },
 
-  filters: {
-    /**
-     * Filter to truncate string, accepts a length parameter
-     */
-    truncate(value, length) {
-      return value.length > length
-        ? value.substr(0, length) + '...'
-        : value
-    }
-  }
 }
 </script>
