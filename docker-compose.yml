@@ -2,11 +2,11 @@
 services:
     laravel.test:
         build:
-            context: ./docker/7.4
+            context: ./docker/8.5
             dockerfile: Dockerfile
             args:
                 WWWGROUP: '${WWWGROUP}'
-        image: sail-7.4/biologer-app
+        image: sail-8.5/biologer-app
         extra_hosts:
             - 'host.docker.internal:host-gateway'
         ports:
