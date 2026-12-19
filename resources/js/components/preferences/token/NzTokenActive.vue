@@ -4,7 +4,7 @@
     <template v-if="token">
       <h2><strong>{{ trans("Your Token:") }}</strong></h2>
 
-      <b-input type="textarea" :value="token" readonly />
+      <b-input type="textarea" :model-value="token" readonly />
 
       <br>
 
