@@ -36,8 +36,7 @@
     </head>
     <body class="bg-light">
         <div id="app" class="is-flex flex-col min-h-screen">
-            <nz-dashboard-navbar :has-unread="{{ json_encode($hasUnreadNotifications) }}">
-                <template v-slot>
+            <nz-dashboard-navbar :has-unread="{{ json_encode($hasUnreadNotifications) }}" v-slot="navbar">
                 <nav class="navbar is-primary">
                     <div class="container is-fluid">
                         <div class="navbar-brand">
@@ -64,24 +63,24 @@
                                 </a>
                             @endcan
 
-                            <a class="navbar-item" @click="toggleSidebar" title="{{ __('navigation.notifications') }}">
+                            <a class="navbar-item" @click="navbar.toggleSidebar" title="{{ __('navigation.notifications') }}">
                                 <span
                                     class="is-badge-danger is-badge-extra-small"
-                                    :class="{'badge': hasUnreadNotifications}"
+                                    :class="{'badge': navbar.hasUnreadNotifications}"
                                     data-badge
                                 >
                                     @include('components.icon', ['icon' => 'bell'])
                                 </span>
                             </a>
 
-                            <div class="navbar-burger" :class="{ 'is-active': active }" @click="toggle">
+                            <div class="navbar-burger" :class="{ 'is-active': navbar.active }" @click="navbar.toggle">
                                 <span></span>
                                 <span></span>
                                 <span></span>
                             </div>
                         </div>
 
-                        <div class="navbar-menu" :class="{ 'is-active': active }">
+                        <div class="navbar-menu" :class="{ 'is-active': navbar.active }">
                             <div class="navbar-end">
                                 <a href="{{ route('preferences.index') }}"
                                     class="navbar-item"
@@ -106,12 +105,12 @@
                     </div>
 
                     <nz-sidebar
-                        :active="showSidebar"
-                        :has-unread-notifications.sync="hasUnreadNotifications"
-                        @close="showSidebar = false"
+                        :active="navbar.showSidebar"
+                        v-model:has-unread-notifications="navbar.hasUnreadNotifications"
+                        @close="navbar.showSidebar = false"
                     ></nz-sidebar>
                 </nav>
-                </template></nz-dashboard-navbar>
+            </nz-dashboard-navbar>
 
             <div class="secondary-navbar bg-white shadow">
                 <div class="container is-fluid">

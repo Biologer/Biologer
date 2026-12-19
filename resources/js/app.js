@@ -42,6 +42,10 @@ app.config.globalProperties.formatDateTime = function (value, format = 'DD.MM.YY
 
 app.component('NzNavbar', defineAsyncComponent(() => import(/* webpackChunkName: "public" */ './components/Navbar')))
 app.component('NzDashboardNavbar', defineAsyncComponent(() => import(/* webpackChunkName: "dashboard" */ './components/DashboardNavbar')))
+// Registered globally because it is used inside the dashboard navbar blade
+// markup, which is passed to NzDashboardNavbar as a slot and therefore
+// resolved against the root application scope.
+app.component('NzSidebar', defineAsyncComponent(() => import(/* webpackChunkName: "dashboard" */ './components/Sidebar')))
 app.component('NzAnnouncement', defineAsyncComponent(() => import(/* webpackChunkName: "dashboard" */ './components/Announcement')))
 app.component('NzSlider', defineAsyncComponent(() => import(/* webpackChunkName: "public" */ './components/Slider')))
 app.component('NzGroupTaxaSearchButton', defineAsyncComponent(() => import(/* webpackChunkName: "public" */ './components/GroupTaxaSearchButton')))
