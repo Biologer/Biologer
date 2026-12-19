@@ -36,8 +36,8 @@
     </head>
     <body class="bg-light">
         <div id="app" class="is-flex flex-col min-h-screen">
-            <nz-dashboard-navbar :has-unread="{{ json_encode($hasUnreadNotifications) }}"></nz-dashboard-navbar>
-            <script type="text/x-template" id="dashboard-navbar-template">
+            <nz-dashboard-navbar :has-unread="{{ json_encode($hasUnreadNotifications) }}">
+                <template v-slot>
                 <nav class="navbar is-primary">
                     <div class="container is-fluid">
                         <div class="navbar-brand">
@@ -111,7 +111,7 @@
                         @close="showSidebar = false"
                     ></nz-sidebar>
                 </nav>
-            </script>
+                </template></nz-dashboard-navbar>
 
             <div class="secondary-navbar bg-white shadow">
                 <div class="container is-fluid">

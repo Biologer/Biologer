@@ -3,9 +3,6 @@ import NzSidebar from '@/components/Sidebar'
 export default {
   name: 'nzDashboardNavbar',
 
-  // The markup lives in the layout blade as an x-template script, because
-  // the inline-template attribute was removed in Vue 3.
-  template: '#dashboard-navbar-template',
 
   components: {
     NzSidebar
