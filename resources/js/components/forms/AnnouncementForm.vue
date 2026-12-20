@@ -6,7 +6,7 @@
       :type="form.errors.has('title') ? 'is-danger' : ''"
       :message="form.errors.has('title') ? form.errors.first('title') : ''"
     >
-      <b-tabs size="is-small" class="block" @change="(index) => focusOnTranslation(index, 'title')">
+      <b-tabs size="is-small" class="block" :model-value="0" @update:model-value="(index) => focusOnTranslation(index, 'title')">
         <b-tab-item :label="trans('languages.' + data.name)" v-for="(data, locale) in supportedLocales" :key="locale">
           <b-input v-model="form.title[locale]" autofocus  :ref="`title-${locale}`" />
         </b-tab-item>
@@ -19,7 +19,7 @@
       :type="form.errors.has('message') ? 'is-danger' : ''"
       :message="form.errors.has('message') ? form.errors.first('message') : ''"
     >
-      <b-tabs size="is-small" class="block" @change="(index) => focusOnTranslation(index, 'message')">
+      <b-tabs size="is-small" class="block" :model-value="0" @update:model-value="(index) => focusOnTranslation(index, 'message')">
         <b-tab-item :label="trans('languages.' + data.name)" v-for="(data, locale) in supportedLocales" :key="locale">
           <nz-wysiwyg v-model="form.message[locale]" :ref="`message-${locale}`" />
         </b-tab-item>

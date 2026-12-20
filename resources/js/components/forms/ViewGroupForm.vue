@@ -8,7 +8,7 @@
     </b-field>
 
     <b-field :label="trans('labels.view_groups.name')">
-      <b-tabs size="is-small" class="block" @change="(index) => focusOnTranslation(index, 'name')">
+      <b-tabs size="is-small" class="block" :model-value="0" @update:model-value="(index) => focusOnTranslation(index, 'name')">
         <b-tab-item :label="trans('languages.' + data.name)" v-for="(data, locale) in supportedLocales" :key="locale">
           <b-input v-model="form.name[locale]" :id="`name-${locale}`" />
         </b-tab-item>
@@ -16,7 +16,7 @@
     </b-field>
 
     <b-field :label="trans('labels.view_groups.description')">
-      <b-tabs size="is-small" class="block" @change="(index) => focusOnTranslation(index, 'description')">
+      <b-tabs size="is-small" class="block" :model-value="0" @update:model-value="(index) => focusOnTranslation(index, 'description')">
         <b-tab-item :label="trans('languages.' + data.name)" v-for="(data, locale) in supportedLocales" :key="locale">
           <b-input type="textarea" v-model="form.description[locale]" :id="`description-${locale}`" />
         </b-tab-item>
