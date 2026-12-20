@@ -15,9 +15,9 @@
         />
 
         <nz-date-input
-          :year.sync="form.year"
-          :month.sync="form.month"
-          :day.sync="form.day"
+          v-model:year="form.year"
+          v-model:month="form.month"
+          v-model:day="form.day"
           :errors="form.errors"
           :label="trans('labels.field_observations.date')"
           :placeholders="{
@@ -82,11 +82,11 @@
 
       <div class="column is-half-desktop">
         <nz-spatial-input
-          :latitude.sync="form.latitude"
-          :longitude.sync="form.longitude"
-          :location.sync="form.location"
-          :accuracy.sync="form.accuracy"
-          :elevation.sync="form.elevation"
+          v-model:latitude="form.latitude"
+          v-model:longitude="form.longitude"
+          v-model:location="form.location"
+          v-model:accuracy="form.accuracy"
+          v-model:elevation="form.elevation"
           :errors="form.errors"
         />
       </div>

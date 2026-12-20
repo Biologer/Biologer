@@ -21,7 +21,7 @@
             @role(['admin', 'curator'])
             show-observer-identifier
             @endrole
-        ></nz-fild-observation-form>
+        ></nz-field-observation-form>
     </div>
 @endsection
 

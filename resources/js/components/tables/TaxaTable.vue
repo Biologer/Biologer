@@ -52,7 +52,7 @@
       </div>
     </div>
 
-    <b-collapse :open="showFilter" class="mt-4">
+    <b-collapse :model-value="showFilter" class="mt-4">
       <form @submit.prevent="applyFilter">
         <div class="columns">
           <b-field :label="trans('labels.taxa.rank')" class="column is-half">
@@ -338,14 +338,17 @@ export default {
     this.addMissingValuesAfterRestoration()
     this.loadAsyncData()
 
-    this.$on('filter', () => {
-      this.page = 1
-      this.saveState()
-      this.loadAsyncData()
-    })
   },
 
   methods: {
+    /**
+     * Called by FilterableTableMixin when the applied filter changes.
+     */
+    onFilterChanged() {
+      this.page = 1
+      this.saveState()
+      this.loadAsyncData()
+    },
     loadAsyncData() {
       this.loading = true
       this.checkedRows = []

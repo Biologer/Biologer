@@ -549,7 +549,8 @@ export default {
      */
     removeSynonym(index) {
       this.removedSynonyms.push(this.synonyms[index]);
-      this.$delete(this.synonyms, index);
+      // Vue 3 reactivity handles array mutation (Vue.delete is removed).
+      this.synonyms.splice(index, 1);
     }
 
   },

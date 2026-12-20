@@ -79,7 +79,7 @@
       </div>
     </div>
 
-    <b-collapse :open="showFilter" class="mt-4">
+    <b-collapse :model-value="showFilter" class="mt-4">
       <form @submit.prevent="applyFilter">
         <div class="columns is-multiline">
           <div class="column is half">
@@ -490,14 +490,17 @@ export default {
     this.restoreState()
     this.loadAsyncData()
 
-    this.$on('filter', () => {
-      this.page = 1
-      this.saveState()
-      this.loadAsyncData()
-    })
   },
 
   methods: {
+    /**
+     * Called by FilterableTableMixin when the applied filter changes.
+     */
+    onFilterChanged() {
+      this.page = 1
+      this.saveState()
+      this.loadAsyncData()
+    },
     /**
      * Filter to truncate string, accepts a length parameter
      */

@@ -109,7 +109,7 @@
       <b-checkbox v-model="hasHeading">{{ trans('labels.imports.has_heading') }}</b-checkbox>
     </div>
 
-    <b-collapse :open="showColumnsSelection">
+    <b-collapse :model-value="showColumnsSelection">
       <nz-columns-picker :columns="columns" v-model="selectedColumns" :title="trans('labels.imports.columns')"/>
     </b-collapse>
 

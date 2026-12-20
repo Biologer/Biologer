@@ -78,7 +78,7 @@
       </div>
     </div>
 
-    <b-collapse :open="showColumnsSelection">
+    <b-collapse :model-value="showColumnsSelection">
       <nz-columns-picker :columns="columns" v-model="selectedColumns" :title="trans('labels.imports.columns')"/>
     </b-collapse>
 
