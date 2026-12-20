@@ -1,6 +1,6 @@
 <template>
 	<b-field v-if="!haveImage" :message="error || null" :type="error ? 'is-danger' : null" expanded>
-		<b-upload @input="onInput" drag-drop expanded :disabled="uploading || loading">
+		<b-upload @update:model-value="onInput" drag-drop expanded :disabled="uploading || loading">
 			<section class="section is-relative" ref="uploadZone">
 				<div class="has-text-centered">
 					<div>

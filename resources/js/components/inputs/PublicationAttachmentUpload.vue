@@ -3,7 +3,7 @@
     <b-field class="file">
       <progress class="progress is-primary is-small" :value="progress" max="100" v-if="uploading">{{ progress }}%</progress>
 
-      <b-upload @input="onInput" accept=".pdf,.odt,.doc,.docx" v-show="!uploading" v-if="!hasAttachment" ref="upload">
+      <b-upload @update:model-value="onInput" accept=".pdf,.odt,.doc,.docx" v-show="!uploading" v-if="!hasAttachment" ref="upload">
         <button type="button" @click="openUpload" class="button is-secondary">
           <b-icon icon="upload"></b-icon>
           <span>Upload Document</span>

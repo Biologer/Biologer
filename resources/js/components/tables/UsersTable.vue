@@ -6,8 +6,8 @@
           <b-field grouped>
             <b-input
               :placeholder="trans('labels.users.search')"
-              :value="search"
-              @input="performSearch"
+              :model-value="search"
+              @update:model-value="performSearch"
               icon="search"
               expanded
             />

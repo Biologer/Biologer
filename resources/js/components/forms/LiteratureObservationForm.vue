@@ -314,8 +314,8 @@
           :message="form.errors.has('time') ? form.errors.first('time') : null"
         >
           <b-timepicker
-            :value="time"
-            @input="onTimeInput"
+            :model-value="time"
+            @update:model-value="onTimeInput"
             :placeholder="trans('labels.literature_observations.click_to_select')"
             icon="clock-o"
             :mobile-native="false"

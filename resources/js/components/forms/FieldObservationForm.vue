@@ -109,7 +109,7 @@
             :type="form.errors.has('stage_id') ? 'is-danger' : null"
             :message="form.errors.has('stage_id') ? form.errors.first('stage_id') : null"
           >
-            <b-select id="stage" v-model="form.stage_id" :disabled="!stages.length" @input="lastStageId = $event" expanded>
+            <b-select id="stage" v-model="form.stage_id" :disabled="!stages.length" @update:model-value="lastStageId = $event" expanded>
               <option :value="null">{{ trans('labels.field_observations.choose_a_stage') }}</option>
               <option v-for="stage in stages" :value="stage.id" :key="stage.id" v-text="trans(`stages.${stage.name}`)"></option>
             </b-select>
@@ -223,8 +223,8 @@
       >
         <b-timepicker
           id="time"
-          :value="time"
-          @input="onTimeInput"
+          :model-value="time"
+          @update:model-value="onTimeInput"
           :placeholder="trans('labels.field_observations.click_to_select')"
           icon="clock-o"
           :mobile-native="false"

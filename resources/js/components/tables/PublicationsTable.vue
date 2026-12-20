@@ -6,8 +6,8 @@
           <b-field>
             <b-input
               :placeholder="trans('labels.publications.search')"
-              :value="search"
-              @input="performSearch"
+              :model-value="search"
+              @update:model-value="performSearch"
               icon="search"
               expanded
             />
