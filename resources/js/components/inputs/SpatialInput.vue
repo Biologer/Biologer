@@ -72,7 +72,7 @@
 
 <script>
 import _debounce from 'lodash/debounce'
-import { Loader } from '@googlemaps/js-api-loader'
+import { setOptions, importLibrary } from '@googlemaps/js-api-loader'
 
 const ZOOM_ONE = 6144000
 
@@ -217,20 +217,24 @@ export default {
      * accuracy circle imperatively.
      */
     async initMap() {
-      const loader = new Loader({
-        apiKey: window.App.gmaps.apiKey,
-        version: 'weekly',
+      // The v2 functional API of @googlemaps/js-api-loader replaced the
+      // old Loader class (option names changed: apiKey -> key, version -> v).
+      setOptions({
+        key: window.App.gmaps.apiKey,
+        v: 'weekly',
         libraries: ['drawing'],
         language: document.documentElement.lang
       })
 
-      await loader.importLibrary('maps')
+      await importLibrary('maps')
 
       this.map = new google.maps.Map(this.$refs.map, {
         center: this.centerCoordinates,
         zoom: this.center.zoom,
         streetViewControl: false
       })
+
+      this.addMapTypeControl()
 
       this.map.addListener('click', (event) => {
         this.setMarker(event.latLng)
@@ -251,6 +255,54 @@ export default {
       })
 
       this.syncCircle()
+    },
+
+    /**
+     * Google no longer renders the native mapTypeControl by
+     * default, so build a small Map/Satellite toggle and push
+     * it into the map's top-left control position.
+     */
+    addMapTypeControl() {
+      const control = document.createElement('div')
+      control.className = 'buttons has-addons biologer-map-type-control'
+      control.style.margin = '10px'
+
+      const types = [
+        { id: 'roadmap', label: this.trans('labels.field_observations.map_types.map') },
+        { id: 'satellite', label: this.trans('labels.field_observations.map_types.satellite') }
+      ]
+
+      const buttons = types.map(({ id, label }) => {
+        const button = document.createElement('button')
+
+        button.type = 'button'
+        button.className = 'button is-small'
+        button.textContent = label
+
+        button.addEventListener('click', () => {
+          this.map.setMapTypeId(id)
+        })
+
+        control.appendChild(button)
+
+        return { id, button }
+      })
+
+      const highlightActive = () => {
+        const active = this.map.mapTypeId
+
+        buttons.forEach(({ id, button }) => {
+          button.classList.toggle('is-primary', id === active)
+        })
+      }
+
+      // Keep the toggle in sync when the map type changes
+      // (e.g. from keyboard or other programmatic changes).
+      this.map.addListener('maptypeid_changed', highlightActive)
+
+      highlightActive()
+
+      this.map.controls[google.maps.ControlPosition.TOP_LEFT].push(control)
     },
 
     /**

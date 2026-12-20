@@ -103,6 +103,10 @@ return [
         'photos' => 'Photos',
         'upload' => 'Upload',
         'map' => 'Map',
+        'map_types' => [
+            'map' => 'Map',
+            'satellite' => 'Satellite',
+        ],
         'latitude' => 'Latitude',
         'longitude' => 'Longitude',
         'accuracy_m' => 'Accuracy/Radius (m)',
