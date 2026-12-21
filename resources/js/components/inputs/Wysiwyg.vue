@@ -64,7 +64,7 @@
       ref="trix"
       :input="inputId"
       :toolbar="toolbarId"
-      v-bind:disabled="disabled"
+      :disabled="disabled || undefined"
     ></trix-editor>
   </div>
 </template>

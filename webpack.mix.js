@@ -1,4 +1,5 @@
 const mix = require('laravel-mix');
+const webpack = require('webpack');
 const path = require('path');
 
 /*
@@ -13,16 +14,25 @@ const path = require('path');
  */
 
 mix
-  .js('resources/js/app.js', 'public/js').vue({ version: 3 })
+  .js('resources/js/app.js', 'public/js').vue({
+    version: 3,
+    options: {
+      compilerOptions: {
+        isCustomElement: (tag) => tag.startsWith('trix-'),
+      },
+    },
+  })
   .sass('resources/sass/app.scss', 'public/css')
   .webpackConfig({
     output: { chunkFilename: 'js/[chunkhash].js' },
+    plugins: [
+      new webpack.DefinePlugin({
+        __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
+      }),
+    ],
     resolve: {
       alias: {
         '@': path.resolve('resources/js'),
-        // The application mounts on an in-DOM template (#app in the blade
-        // layouts), so the full Vue build with the runtime compiler is
-        // required instead of the runtime-only one.
         'vue$': 'vue/dist/vue.esm-bundler.js'
       }
     }
