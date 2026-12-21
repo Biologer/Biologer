@@ -175,7 +175,7 @@ export default {
 
     enterPressed() {
       if (!this.$refs.autocomplete.isActive) {
-        this.$emit('name')
+        this.$emit('enter')
       }
     },
 
