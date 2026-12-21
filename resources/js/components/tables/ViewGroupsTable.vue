@@ -95,7 +95,7 @@
       </template>
     </b-table>
 
-    <b-modal :active="showExportModal" @close="showExportModal = false" has-modal-card :can-cancel="[]">
+    <b-modal :model-value="showExportModal" @close="showExportModal = false" has-modal-card :can-cancel="[]">
       <nz-export-modal
         :checked="checkedIds"
         :filter="filter"

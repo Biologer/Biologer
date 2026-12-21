@@ -116,7 +116,7 @@
         <a @click="confirmRemove(row)"><b-icon icon="trash"></b-icon></a>
       </b-table-column>
 
-      <b-modal :active="activityLog.length > 0" @close="activityLog = []" has-modal-card>
+      <b-modal :model-value="activityLog.length > 0" @close="activityLog = []" has-modal-card>
         <div class="modal-card">
           <div class="modal-card-head">
             <b-icon icon="history" />

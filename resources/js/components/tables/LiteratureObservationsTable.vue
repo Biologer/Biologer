@@ -257,7 +257,7 @@
       </template>
     </b-table>
 
-    <b-modal :active="activityLog.length > 0" @close="activityLog = []" has-modal-card>
+    <b-modal :model-value="activityLog.length > 0" @close="activityLog = []" has-modal-card>
       <div class="modal-card">
         <div class="modal-card-head">
           <b-icon icon="history" />
@@ -269,7 +269,7 @@
       </div>
     </b-modal>
 
-    <b-modal :active="showExportModal" @close="showExportModal = false" has-modal-card :can-cancel="[]">
+    <b-modal :model-value="showExportModal" @close="showExportModal = false" has-modal-card :can-cancel="[]">
       <nz-export-modal
         :checked="checkedIds"
         :filter="filter"
