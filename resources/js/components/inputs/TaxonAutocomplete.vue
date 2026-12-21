@@ -25,7 +25,7 @@
         check-infinite-scroll
         @infinite-scroll="loadMore"
       >
-        <template #detault="{ option }">
+        <template #default="{ option }">
           <div class="media">
             <div class="media-left">
               <img

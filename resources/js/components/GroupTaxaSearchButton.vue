@@ -33,11 +33,15 @@ export default {
   methods: {
     showModal() {
       const modal = this.$buefy.modal.open({
-        parent: this,
         component: nzGroupTaxaSearch,
         hasModalCard: true,
         props: {
             group: this.group
+        },
+        events: {
+          // In Buefy 1 (Vue 3) events must be passed explicitly,
+          // otherwise they are not forwarded from the modal's component.
+          close: () => modal.close()
         }
       })
 

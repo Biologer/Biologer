@@ -544,13 +544,17 @@ export default {
       this.showExportModal = false
 
       if (finishedExport.url) {
-        this.$buefy.modal.open({
-          parent: this,
+        const modal = this.$buefy.modal.open({
           component: ExportDownloadModal,
           canCancel: [],
           hasModalCard: true,
           props: {
             url: finishedExport.url,
+          },
+          events: {
+            // In Buefy 1 (Vue 3) events must be passed explicitly,
+            // otherwise they are not forwarded from the modal's component.
+            close: () => modal.close()
           }
         })
       } else {
