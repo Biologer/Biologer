@@ -46,7 +46,7 @@
           <div class="field">
             <p class="help is-danger" v-if="form.errors.has('columns')">{{ form.errors.first('columns') }}</p>
 
-            <nz-columns-picker v-model="selectedColumns" :columns="columns" :title="trans('labels.exports.columns')"/>
+            <nz-columns-picker v-model="selectedColumns" :columns="columns" :sortable="false" :title="trans('labels.exports.columns')"/>
           </div>
         </template>
       </template>

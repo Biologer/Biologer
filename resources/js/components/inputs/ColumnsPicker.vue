@@ -1,26 +1,28 @@
 <template>
   <sortable-list v-model="allColumns" class="columns-picker">
-    <div class="panel" slot-scope="{ items }">
-      <div class="panel-heading">
-        <b-checkbox :model-value="allChecked" @update:model-value="checkAll" />{{ title }}
-      </div>
-      <sortable-item v-for="(item) in items" :key="item.value">
-        <div class="panel-block">
-          <b-checkbox
-            v-model="checkedColumns"
-            :disabled="item.required"
-            :required="item.required"
-            :native-value="item.value"
-          >
-            {{ item.label }}
-          </b-checkbox>
-
-          <sortable-handle>
-            <b-icon icon="arrows-v" size="is-small"/>
-          </sortable-handle>
+    <template v-slot="{ items }">
+      <div class="panel">
+        <div class="panel-heading">
+          <b-checkbox :model-value="allChecked" @update:model-value="checkAll" />{{ title }}
         </div>
-      </sortable-item>
-    </div>
+        <sortable-item v-for="(item) in items" :key="item.value">
+          <div class="panel-block">
+            <b-checkbox
+              v-model="checkedColumns"
+              :disabled="item.required"
+              :required="item.required"
+              :native-value="item.value"
+            >
+              {{ item.label }}
+            </b-checkbox>
+
+            <sortable-handle v-if="sortable">
+              <b-icon icon="arrows-v" size="is-small"/>
+            </sortable-handle>
+          </div>
+        </sortable-item>
+      </div>
+    </template>
   </sortable-list>
 </template>
 
@@ -49,6 +51,11 @@ export default {
     title: {
       type: String,
       default: () => 'Columns'
+    },
+
+    sortable: {
+      type: Boolean,
+      default: () => true
     }
   },
 
@@ -110,7 +117,14 @@ export default {
     }
 
     .panel-heading {
-      padding-left: 0.6em;
+      align-items: center;
+      display: flex;
+      font-size: 1rem;
+      padding: 0.5em 0.75em;
+
+      .checkbox {
+        margin-right: 0.0em;
+      }
     }
 
     .sortable-handle {

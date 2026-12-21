@@ -180,7 +180,7 @@ return [
         'apply_filters' => 'Primeni filtere',
         'with_header' => 'Sa nazivima kolona',
         'finished' => 'Gotovo! Možete preuzeti izvezen fajl.',
-        'columns' => 'Kolone',
+        'columns' => 'Sve kolone',
         'types' => [
             'custom' => 'Prolagođeno',
             'darwin_core' => 'Darwin Core',
@@ -200,7 +200,7 @@ return [
         'row_number' => 'Broj reda',
         'error' => 'Greška',
         'has_heading' => 'Prvi red sadrži nazive kolona',
-        'columns' => 'Kolone',
+        'columns' => 'Sve kolone',
         'user' => 'Za korisnika',
         'approve_curated' => 'Potvrdi nalaze za svojte koje uređujem',
     ],

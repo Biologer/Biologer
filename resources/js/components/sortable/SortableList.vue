@@ -33,9 +33,15 @@ export default {
     }
   },
   render() {
-    return this.$slots.default({
+    const slot = this.$slots.default({
       items: this.modelValue,
     })
+
+    // In Vue 3 a component rendering a fragment has no usable $el (it is an
+    // empty text node), which breaks mounting @shopify/draggable on it and
+    // attribute (class) fallthrough. If the slot provides a single element,
+    // return it directly so it becomes this component's root element.
+    return slot.length === 1 ? slot[0] : this.$createElement('div', slot)
   },
   mounted() {
     const sortable = new Sortable(this.$el, {

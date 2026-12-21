@@ -180,7 +180,7 @@ return [
         'apply_filters' => 'Apply filters',
         'with_header' => 'With header',
         'finished' => 'Finished! You can now download you export.',
-        'columns' => 'Columns',
+        'columns' => 'All columns',
         'types' => [
             'custom' => 'Custom',
             'darwin_core' => 'Darwin Core',
@@ -200,7 +200,7 @@ return [
         'row_number' => 'Row Number',
         'error' => 'Error',
         'has_heading' => 'First row contains column titles',
-        'columns' => 'Columns',
+        'columns' => 'All columns',
         'user' => 'For User',
         'approve_curated' => 'Approve Curated',
     ],
