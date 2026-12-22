@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\ExportsController;
 use App\Http\Controllers\Api\FieldObservationExportsController;
 use App\Http\Controllers\Api\FieldObservationImportsController;
 use App\Http\Controllers\Api\FieldObservationsController;
+use App\Http\Controllers\Api\ForgotPasswordController;
 use App\Http\Controllers\Api\GroupTaxaController;
 use App\Http\Controllers\Api\LiteratureObservationExportsController;
 use App\Http\Controllers\Api\LiteratureObservationImportsController;
@@ -65,6 +66,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::post('register', [RegisterController::class, 'store']);
+
+Route::post('password/forgot', [ForgotPasswordController::class, 'sendResetLink'])
+    ->middleware('throttle:6,1')
+    ->name('api.password.forgot');
 
 Route::get('groups/{group}/taxa', [GroupTaxaController::class, 'index'])
     ->name('api.groups.taxa.index');
