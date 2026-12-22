@@ -17,7 +17,7 @@
     </section>
 
     <footer class="modal-card-foot" style="justify-content: flex-end">
-      <a :href="link" class="button is-primary" :disabled="!link">
+      <a :href="link" class="button is-primary" :disabled="!link || undefined">
         <i class="fa fa-arrow-right" />
       </a>
     </footer>
