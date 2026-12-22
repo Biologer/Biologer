@@ -213,6 +213,20 @@ export default {
 
   methods: {
     /**
+     * Get the map type saved from a previous session, or the
+     * default road map if nothing is saved.
+     *
+     * @return {string}
+     */
+    savedMapTypeId() {
+      try {
+        return localStorage.getItem('biologer-map-type') || google.maps.MapTypeId.ROADMAP
+      } catch (e) {
+        return google.maps.MapTypeId.ROADMAP
+      }
+    },
+
+    /**
      * Load the Google Maps script and set up the map, marker and
      * accuracy circle imperatively.
      */
@@ -232,9 +246,20 @@ export default {
         center: this.centerCoordinates,
         zoom: this.center.zoom,
         streetViewControl: false,
+        mapTypeId: this.savedMapTypeId(),
         mapTypeControl: true,
         mapTypeControlOptions: {
           style: google.maps.MapTypeControlStyle.DEFAULT
+        }
+      })
+
+      // Remember the map type the user selected so subsequent
+      // maps open with the same type by default.
+      this.map.addListener('maptypeid_changed', () => {
+        try {
+          localStorage.setItem('biologer-map-type', this.map.getMapTypeId())
+        } catch (e) {
+          // Storage may be unavailable (private mode); ignore.
         }
       })
 
