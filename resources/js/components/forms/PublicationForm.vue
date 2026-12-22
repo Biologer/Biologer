@@ -253,7 +253,7 @@
 
     <hr>
 
-    <button type="submit" class="button is-primary">{{ trans('buttons.save') }}</button>
+    <button type="submit" class="button is-primary mr-2">{{ trans('buttons.save') }}</button>
 
     <a :href="cancelUrl" class="button">{{ trans('buttons.cancel') }}</a>
   </form>

@@ -58,7 +58,7 @@
 
     <button
       type="submit"
-      class="button is-primary"
+      class="button is-primary mr-2"
       :class="{
           'is-loading': form.processing
       }"

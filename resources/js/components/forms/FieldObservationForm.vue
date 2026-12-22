@@ -322,7 +322,7 @@
     <b-tooltip :label="trans('labels.field_observations.save_tooltip')">
     <button
       type="submit"
-      class="button is-primary"
+      class="button is-primary mr-2"
       :class="{
           'is-loading': submittingWithRedirect
       }"
@@ -335,7 +335,7 @@
     <b-tooltip :label="trans('labels.field_observations.save_more_tooltip')">
     <button
       type="submit"
-      class="button is-primary"
+      class="button is-primary mr-2"
       :class="{
           'is-outlined': !submittingWithoutRedirect,
           'is-loading': submittingWithoutRedirect

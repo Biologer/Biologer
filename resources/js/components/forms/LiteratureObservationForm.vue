@@ -385,7 +385,7 @@
     <b-tooltip :label="trans('labels.literature_observations.save_tooltip')">
     <button
       type="submit"
-      class="button is-primary"
+      class="button is-primary mr-2"
       :class="{
         'is-loading': submittingWithRedirect
       }"
@@ -398,7 +398,7 @@
     <b-tooltip :label="trans('labels.literature_observations.save_more_tooltip')">
     <button
       type="submit"
-      class="button is-primary"
+      class="button is-primary mr-2"
       :class="{
         'is-outlined': !submittingWithoutRedirect,
         'is-loading': submittingWithoutRedirect
@@ -413,7 +413,7 @@
     <b-tooltip :label="trans('labels.literature_observations.save_more_same_taxon_tooltip')">
     <button
       type="button"
-      class="button is-primary"
+      class="button is-primary mr-2"
       :class="{
         'is-outlined': !submittingWithoutRedirectWithSameTaxon,
         'is-loading': submittingWithoutRedirectWithSameTaxon
