@@ -301,6 +301,17 @@ class Taxon extends Model
     }
 
     /**
+     * Groups that the taxon is part of, either directly or through
+     * connected taxa (via the view_group_taxa view).
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function viewGroups()
+    {
+        return $this->belongsToMany(ViewGroup::class, 'view_group_taxa', 'taxon_id', 'view_group_id');
+    }
+
+    /**
      * Synonyms for the taxon.
      *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany

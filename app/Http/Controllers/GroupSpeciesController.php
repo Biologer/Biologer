@@ -18,7 +18,7 @@ class GroupSpeciesController
 
         return view('group-species.index', [
             'group' => $group,
-            'species' => $group->paginatedSpeciesList(),
+            'species' => $group->paginatedGenusOrLowerList(),
         ]);
     }
 

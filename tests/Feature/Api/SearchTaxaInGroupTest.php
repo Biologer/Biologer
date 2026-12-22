@@ -33,8 +33,8 @@ final class SearchTaxaInGroupTest extends TestCase
         $response->assertStatus(200);
         $response->assertJson([
             'data' => [
-                ['id' => $genus->id, 'name' => 'Cerambyx', 'first_species_id' => $species->id],
-                ['id' => $species->id, 'name' => 'Cerambyx cerdo', 'first_species_id' => $species->id],
+                ['id' => $genus->id, 'name' => 'Cerambyx', 'rank' => 'genus', 'first_species_id' => $species->id],
+                ['id' => $species->id, 'name' => 'Cerambyx cerdo', 'rank' => 'species', 'first_species_id' => $species->id],
             ],
         ]);
     }

@@ -24,6 +24,7 @@ class GroupTaxonResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'native_name' => $this->native_name,
+            'rank' => $this->rank,
             'first_species_id' => $firstSpeciesId,
         ];
     }
