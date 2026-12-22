@@ -269,7 +269,7 @@ class FieldObservation extends Model implements FlatArrayable
     {
         return $query->whereHas('observation', function ($query) {
             return $query->unapproved()->whereHas('taxon', function ($query) {
-                return $query->speciesOrLower();
+                return $query->genusOrLower();
             });
         });
     }

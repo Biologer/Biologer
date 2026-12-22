@@ -152,10 +152,30 @@ final class BatchApprovingFieldObservationsTest extends TestCase
     }
 
     #[Test]
-    public function cannot_approve_unapproved_field_observation_if_taxon_is_not_species_or_lower(): void
+    public function can_approve_unapproved_field_observation_if_taxon_is_genus(): void
+    {
+        $user = User::factory()->create()->assignRoles('curator');
+        Passport::actingAs($user);
+        $taxon = Taxon::factory()->create(['rank_level' => Taxon::RANKS['genus']]);
+        $taxon->curators()->attach($user);
+        $fieldObservation = ObservationFactory::createUnapprovedFieldObservation([
+            'taxon_id' => $taxon->id,
+            'created_by_id' => $user->id,
+        ]);
+
+        $response = $this->postJson('/api/approved-field-observations/batch', [
+            'field_observation_ids' => [$fieldObservation->id],
+        ]);
+
+        $response->assertSuccessful();
+        $this->assertTrue($fieldObservation->fresh()->isApproved());
+    }
+
+    #[Test]
+    public function cannot_approve_unapproved_field_observation_if_taxon_is_not_genus_or_lower(): void
     {
         $user = User::factory()->create();
-        $taxon = Taxon::factory()->create(['rank_level' => 20]);
+        $taxon = Taxon::factory()->create(['rank_level' => Taxon::RANKS['family']]);
         $taxon->curators()->attach($user);
         $fieldObservation = ObservationFactory::createUnapprovedFieldObservation([
             'taxon_id' => $taxon->id,

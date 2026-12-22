@@ -343,6 +343,17 @@ class Taxon extends Model
     }
 
     /**
+     * Scope the query to get only genus or taxa of lower ranks.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeGenusOrLower($query)
+    {
+        return $query->where('rank_level', '<=', static::RANKS['genus']);
+    }
+
+    /**
      * Scope the query to get only taxa with scientific or native name like the one given.
      *
      * @param  \Illuminate\Database\Eloquent\Builder  $query
