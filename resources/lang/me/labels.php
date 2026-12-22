@@ -103,10 +103,6 @@ return [
         'photos' => 'Fotografije',
         'upload' => 'Otpremi',
         'map' => 'Mapa',
-        'map_types' => [
-            'map' => 'Mapa',
-            'satellite' => 'Satelit',
-        ],
         'latitude' => 'Geografska širina',
         'longitude' => 'Geografska dužina',
         'accuracy_m' => 'Preciznost/Poluprečnik (m)',
