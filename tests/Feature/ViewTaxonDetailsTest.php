@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Taxon;
 use App\ViewGroup;
-use Tests\ObservationFactory;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\ObservationFactory;
 use Tests\TestCase;
 
 final class ViewTaxonDetailsTest extends TestCase
