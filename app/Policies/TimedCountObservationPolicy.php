@@ -70,4 +70,19 @@ class TimedCountObservationPolicy
         return $timedCountObservation->isCreatedBy($user) || $user->hasRole('admin');
     }
 
+    /**
+     * Check if the user is curator for taxa in the view group of the
+     * timed count observation.
+     *
+     * @param  \App\User  $user
+     * @param  \App\TimedCountObservation  $timedCountObservation
+     * @return bool
+     */
+    protected function isCurator(User $user, TimedCountObservation $timedCountObservation)
+    {
+        return $user->hasRole('curator')
+            && $timedCountObservation->viewGroup
+            && $timedCountObservation->viewGroup->allTaxa()->curatedBy($user)->exists();
+    }
+
 }
