@@ -18,10 +18,13 @@ final class ForgotPasswordTest extends TestCase
     {
         Notification::fake();
 
-        $user = User::factory()->create(['email' => 'test@example.com']);
+        $user = User::factory()->create([
+            'email' => 'test@example.com',
+        ]);
 
-        $this->post('/api/password/forgot?email=test@example.com')
-            ->assertOk();
+        $this->postJson('/api/password/forgot', [
+            'email' => 'test@example.com',
+        ])->assertOk();
 
         Notification::assertSentTo($user, ResetPassword::class);
     }
@@ -31,8 +34,9 @@ final class ForgotPasswordTest extends TestCase
     {
         Notification::fake();
 
-        $this->post('/api/password/forgot?email=unknown@example.com')
-            ->assertStatus(400);
+        $this->postJson('/api/password/forgot', [
+            'email' => 'unknown@example.com',
+        ])->assertStatus(400);
 
         Notification::assertNothingSent();
     }
@@ -40,14 +44,17 @@ final class ForgotPasswordTest extends TestCase
     #[Test]
     public function it_returns_validation_error_for_invalid_email(): void
     {
-        $this->post('/api/password/forgot?email=not-an-email')
-            ->assertStatus(422);
+        $this->postJson('/api/password/forgot', [
+            'email' => 'not-an-email',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('email');
     }
 
     #[Test]
     public function it_requires_email(): void
     {
-        $this->post('/api/password/forgot')
-            ->assertStatus(422);
+        $this->postJson('/api/password/forgot')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('email');
     }
 }

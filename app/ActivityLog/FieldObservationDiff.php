@@ -92,6 +92,12 @@ class FieldObservationDiff
                     'label' => null,
                 ];
             },
+            'microphotography_photos' => function ($fieldObservation) {
+                return [
+                    'value' => $fieldObservation->microphotographyPhotos->pluck('id')->sortBy('id')->all(),
+                    'label' => null,
+                ];
+            },
             'types' => function ($fieldObservation) {
                 return [
                     'value' => $fieldObservation->observation->types->pluck('id')->sortBy('id')->all(),
