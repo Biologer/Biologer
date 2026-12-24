@@ -14,8 +14,8 @@ class AddDnaAndMicrophotographyFieldsToFieldObservationsTable extends Migration
     public function up()
     {
         Schema::table('field_observations', function (Blueprint $table) {
-            $table->text('dna_sequence')->nullable();
-            $table->string('dna_link', 255)->nullable();
+            $table->text('dna_sequence')->nullable()->after('time');
+            $table->string('dna_link', 255)->nullable()->after('dna_sequence');
         });
 
         Schema::create('microphotography_photos', function (Blueprint $table) {
