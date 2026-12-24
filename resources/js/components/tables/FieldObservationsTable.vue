@@ -91,6 +91,7 @@
               :placeholder="trans('labels.field_observations.search_for_taxon')"
             />
             <b-checkbox v-model="newFilter.includeChildTaxa">{{ trans('labels.field_observations.include_lower_taxa') }}</b-checkbox>
+            <b-checkbox v-model="newFilter.withoutTaxon">{{ trans('labels.field_observations.without_taxon') }}</b-checkbox>
           </div>
 
           <b-field :label="trans('labels.field_observations.date')" class="column is-half">
@@ -140,11 +141,11 @@
             <b-input v-model="newFilter.project" expanded />
           </b-field>
 
-          <b-field :label="trans('labels.id')" class="column is-one-third">
+          <b-field :label="trans('labels.id')" class="column is-one-fifth">
             <b-input v-model="newFilter.id" expanded />
           </b-field>
 
-          <b-field :label="trans('labels.field_observations.status')" class="column is-one-third" v-if="showStatus">
+          <b-field :label="trans('labels.field_observations.status')" class="column is-one-fifth" v-if="showStatus">
             <b-select v-model="newFilter.status" expanded>
               <option :value="null"></option>
               <option
@@ -156,12 +157,28 @@
             </b-select>
           </b-field>
 
-          <b-field :label="trans('labels.field_observations.photos')" class="column is-one-third">
+          <b-field :label="trans('labels.field_observations.photos')" class="column is-one-fifth">
             <b-select v-model="newFilter.photos" expanded>
               <option :value="null"></option>
               <option value="yes">{{ trans('Yes') }}</option>
               <option value="no">{{ trans('No') }}</option>
             </b-select>
+          </b-field>
+
+          <b-field :label="trans('labels.field_observations.life_stage')" class="column is-one-fifth">
+            <b-select v-model="newFilter.stage" expanded>
+              <option :value="null"></option>
+              <option
+                v-for="stage in stages"
+                :value="stage.id"
+                :key="stage.id"
+                v-text="trans(`stages.${stage.name}`)">
+              </option>
+            </b-select>
+          </b-field>
+
+          <b-field :label="trans('labels.field_observations.mgrs10k')" class="column is-one-fifth">
+            <b-input v-model="newFilter.mgrs10k" expanded />
           </b-field>
         </div>
 
@@ -411,6 +428,10 @@ export default {
       showStatus: Boolean,
       showActivityLog: Boolean,
       showObserver: Boolean,
+      stages: {
+        type: Array,
+        default: () => []
+      },
       exportUrl: String,
       exportColumns: {
         type: Array,
@@ -801,6 +822,7 @@ export default {
     filterDefaults() {
       return {
         status: null,
+        stage: null,
         taxon: null,
         taxonId: null,
         year: null,
@@ -809,9 +831,11 @@ export default {
         photos: null,
         observer: null,
         includeChildTaxa: false,
+        withoutTaxon: false,
         selectedTaxon: null,
         project: null,
-        id: null
+        id: null,
+        mgrs10k: null
       }
     },
 

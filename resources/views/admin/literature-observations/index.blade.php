@@ -9,6 +9,7 @@
             delete-route="api.literature-observations.destroy"
             empty="{{ __('No data...') }}"
             show-activity-log
+            :stages="{{ \App\Stage::all() }}"
             export-url="{{ route('api.literature-observation-exports.store') }}"
             :export-columns="{{ $exportColumns }}"
         />

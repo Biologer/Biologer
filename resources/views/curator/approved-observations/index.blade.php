@@ -8,6 +8,7 @@
             edit-route="curator.approved-observations.edit"
             delete-route="api.field-observations.destroy"
             empty="{{ __('No data...') }}"
+            :stages="{{ \App\Stage::all() }}"
             @role(['admin', 'curator'])
             show-activity-log
             show-observer

@@ -8,6 +8,7 @@
             edit-route="admin.field-observations.edit"
             delete-route="api.field-observations.destroy"
             empty="{{ __('No data...') }}"
+            :stages="{{ \App\Stage::all() }}"
             show-activity-log
             show-observer
             markable-as-unidentifiable

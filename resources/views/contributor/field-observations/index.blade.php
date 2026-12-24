@@ -8,6 +8,7 @@
             edit-route="contributor.field-observations.edit"
             delete-route="api.field-observations.destroy"
             empty="{{ __('No data...') }}"
+            :stages="{{ \App\Stage::all() }}"
             show-status
             show-activity-log
             @role(['admin', 'curator'])

@@ -6,6 +6,7 @@ use App\LiteratureObservation;
 use App\LiteratureObservationIdentificationValidity;
 use App\Observation;
 use App\Publication;
+use App\Stage;
 use App\Taxon;
 use App\User;
 use Laravel\Passport\Passport;
@@ -65,6 +66,49 @@ final class GetLiteratureObservationsTest extends TestCase
         $response->assertSuccessful();
         $this->assertCount(1, $response->json('data'));
         $this->assertEquals(1, $response->json('meta.total'));
+    }
+
+    #[Test]
+    public function can_filter_literature_observations_by_life_stage(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        Passport::actingAs(User::factory()->create()->assignRoles('admin'));
+
+        $matchingStage = Stage::factory()->create();
+        $otherStage = Stage::factory()->create();
+
+        $matchingObservation = $this->createLiteratureObservation();
+        $matchingObservation->observation()->update(['stage_id' => $matchingStage->id]);
+
+        $otherObservation = $this->createLiteratureObservation();
+        $otherObservation->observation()->update(['stage_id' => $otherStage->id]);
+
+        $response = $this->getJson('/api/literature-observations?stage='.$matchingStage->id);
+
+        $response->assertSuccessful();
+        $this->assertCount(1, $response->json('data'));
+        $this->assertEquals($matchingObservation->id, $response->json('data.0.id'));
+    }
+
+    #[Test]
+    public function can_filter_literature_observations_by_mgrs10k(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        Passport::actingAs(User::factory()->create()->assignRoles('admin'));
+
+        $matchingObservation = $this->createLiteratureObservation();
+        $matchingObservation->observation()->update(['mgrs10k' => '34TEP96']);
+
+        $otherObservation = $this->createLiteratureObservation();
+        $otherObservation->observation()->update(['mgrs10k' => '33TWT5678']);
+
+        $response = $this->getJson('/api/literature-observations?mgrs10k=TEP96');
+
+        $response->assertSuccessful();
+        $this->assertCount(1, $response->json('data'));
+        $this->assertEquals($matchingObservation->id, $response->json('data.0.id'));
     }
 
     protected function createLiteratureObservation()
