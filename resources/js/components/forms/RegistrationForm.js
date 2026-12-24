@@ -1,6 +1,16 @@
 export default {
   name: 'nzRegistrationForm',
 
+  // The form markup lives in the register blade and is passed to this
+  // component as its default slot, because the inline-template attribute
+  // was removed in Vue 3. The slot receives the component instance, so the
+  // blade markup can bind to the component's data and methods (e.g.
+  // `form.password`, `form.checkPassword`) the same way it did with
+  // inline-template.
+  render() {
+    return this.$slots.default ? this.$slots.default(this) : null
+  },
+
   props: {
     initPasswordError: String,
   },

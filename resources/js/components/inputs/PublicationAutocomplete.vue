@@ -2,11 +2,11 @@
   <b-field :label="label" class="nz-publication-autocomplete" :type="error ? 'is-danger' : null" :message="message">
     <b-field grouped>
       <b-autocomplete
-        :value="value"
+        :model-value="modelValue"
         :data="data"
         field="citation"
         :loading="loading"
-        @input="onInput"
+        @update:model-value="onInput"
         @select="onSelect"
         :icon="icon"
         :placeholder="placeholder"
@@ -53,7 +53,7 @@ export default {
       type: String,
       default: 'api.autocomplete.publications.index'
     },
-    value: {
+    modelValue: {
       type: String,
       default: ''
     },
@@ -89,13 +89,13 @@ export default {
 
   methods: {
     fetchData: _debounce(function() {
-      if (!this.value) return
+      if (!this.modelValue) return
 
       this.data = []
       this.loading = true
 
       let params = {
-        citation: this.value,
+        citation: this.modelValue,
       }
 
       if (this.except) {
@@ -122,7 +122,7 @@ export default {
           this.onSelect(null)
       }
 
-      this.$emit('input', value)
+      this.$emit('update:modelValue', value)
 
       this.fetchData()
     },

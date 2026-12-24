@@ -20,13 +20,19 @@
                 <div class="column is-one-third has-text-centered">
                     @foreach($chunk as $sp)
                         <div class="block">
-                            <a href="{{ route('groups.species.show', [
-                                'group' => $group->id,
-                                'species' => $sp->id,
-                            ]) }}">
-                                {{ $sp->name }}
-                                {{ $sp->author }}
-                            </a>
+                            @if($sp->rank === 'genus')
+                                <a href="{{ route('taxa.show', $sp) }}">
+                                    <i>{{ $sp->name }}</i>
+                                </a>
+                            @else
+                                <a href="{{ route('groups.species.show', [
+                                    'group' => $group->id,
+                                    'species' => $sp->id,
+                                ]) }}">
+                                    {{ $sp->name }}
+                                    {{ $sp->author }}
+                                </a>
+                            @endif
                         </div>
                     @endforeach
                 </div>

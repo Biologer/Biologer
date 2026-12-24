@@ -15,9 +15,9 @@
         />
 
         <nz-date-input
-          :year.sync="form.year"
-          :month.sync="form.month"
-          :day.sync="form.day"
+          v-model:year="form.year"
+          v-model:month="form.month"
+          v-model:day="form.day"
           :errors="form.errors"
           :label="trans('labels.field_observations.date')"
           :placeholders="{
@@ -82,11 +82,11 @@
 
       <div class="column is-half-desktop">
         <nz-spatial-input
-          :latitude.sync="form.latitude"
-          :longitude.sync="form.longitude"
-          :location.sync="form.location"
-          :accuracy.sync="form.accuracy"
-          :elevation.sync="form.elevation"
+          v-model:latitude="form.latitude"
+          v-model:longitude="form.longitude"
+          v-model:location="form.location"
+          v-model:accuracy="form.accuracy"
+          v-model:elevation="form.elevation"
           :errors="form.errors"
         />
       </div>
@@ -109,7 +109,7 @@
             :type="form.errors.has('stage_id') ? 'is-danger' : null"
             :message="form.errors.has('stage_id') ? form.errors.first('stage_id') : null"
           >
-            <b-select id="stage" v-model="form.stage_id" :disabled="!stages.length" @input="lastStageId = $event" expanded>
+            <b-select id="stage" v-model="form.stage_id" :disabled="!stages.length" @update:model-value="lastStageId = $event" expanded>
               <option :value="null">{{ trans('labels.field_observations.choose_a_stage') }}</option>
               <option v-for="stage in stages" :value="stage.id" :key="stage.id" v-text="trans(`stages.${stage.name}`)"></option>
             </b-select>
@@ -144,7 +144,7 @@
           icon="tag"
           :placeholder="trans('labels.field_observations.types_placeholder')"
           @typing="onTypeTyping"
-          @keyup.native.delete="onTypeBackspace"
+          @keyup.delete="onTypeBackspace"
           open-on-focus
         >
           <template v-slot:default="props">
@@ -152,6 +152,84 @@
           </template>
         </b-taginput>
       </b-field>
+
+      <template v-if="hasMicrophotographyType">
+        <b-field
+          :label="trans('labels.field_observations.microphotography_photos')"
+          :error="form.errors.has('microphotography_photos')"
+          :message="form.errors.has('microphotography_photos') ? form.errors.first('microphotography_photos') : (!form.microphotography_photos.length ? trans('labels.field_observations.microphotography_photo_required') : null)"
+        >
+          <div class="columns">
+            <div class="column is-one-third">
+              <nz-photo-upload
+                :image-url="getMicrophotographyPhotoAttribute(0, 'url')"
+                :image-path="getMicrophotographyPhotoAttribute(0, 'path')"
+                :image-license="getMicrophotographyPhotoAttribute(0, 'license')"
+                :licenses="imageLicenses"
+                :text="trans('labels.field_observations.upload')"
+                @uploaded="onMicrophotographyPhotoUploaded"
+                @removed="onMicrophotographyPhotoRemoved"
+                @cropped="onMicrophotographyPhotoCropped"
+                @license-changed="onMicrophotographyLicenseChanged(0, $event)"
+                :errors="form.errors"
+                ref="microphotographyUpload-1"
+              />
+            </div>
+
+            <div class="column is-one-third">
+              <nz-photo-upload
+                :image-url="getMicrophotographyPhotoAttribute(1, 'url')"
+                :image-path="getMicrophotographyPhotoAttribute(1, 'path')"
+                :image-license="getMicrophotographyPhotoAttribute(1, 'license')"
+                :licenses="imageLicenses"
+                :text="trans('labels.field_observations.upload')"
+                @uploaded="onMicrophotographyPhotoUploaded"
+                @removed="onMicrophotographyPhotoRemoved"
+                @cropped="onMicrophotographyPhotoCropped"
+                @license-changed="onMicrophotographyLicenseChanged(1, $event)"
+                :errors="form.errors"
+                ref="microphotographyUpload-2"
+              />
+            </div>
+
+            <div class="column is-one-third">
+              <nz-photo-upload
+                :image-url="getMicrophotographyPhotoAttribute(2, 'url')"
+                :image-path="getMicrophotographyPhotoAttribute(2, 'path')"
+                :image-license="getMicrophotographyPhotoAttribute(2, 'license')"
+                :licenses="imageLicenses"
+                :text="trans('labels.field_observations.upload')"
+                @uploaded="onMicrophotographyPhotoUploaded"
+                @removed="onMicrophotographyPhotoRemoved"
+                @cropped="onMicrophotographyPhotoCropped"
+                @license-changed="onMicrophotographyLicenseChanged(2, $event)"
+                :errors="form.errors"
+                ref="microphotographyUpload-3"
+              />
+            </div>
+          </div>
+        </b-field>
+      </template>
+
+      <template v-if="hasDnaType">
+        <b-field
+          :label="trans('labels.field_observations.dna_sequence')"
+          label-for="dna_sequence"
+          :error="form.errors.has('dna_sequence')"
+          :message="form.errors.has('dna_sequence') ? form.errors.first('dna_sequence') : null"
+        >
+          <b-input id="dna_sequence" type="textarea" v-model="form.dna_sequence" />
+        </b-field>
+
+        <b-field
+          :label="trans('labels.field_observations.dna_link')"
+          label-for="dna_link"
+          :error="form.errors.has('dna_link')"
+          :message="form.errors.has('dna_link') ? form.errors.first('dna_link') : null"
+        >
+          <b-input id="dna_link" v-model="form.dna_link" />
+        </b-field>
+      </template>
 
       <b-field
         v-if="usesAtlasCodes"
@@ -202,11 +280,13 @@
             :type="form.errors.has('found_on') ? 'is-danger' : null"
             :message="form.errors.has('found_on') ? form.errors.first('found_on') : null"
           >
-            <label for="found_on" class="label" slot="label">
-              <span class="is-dashed" v-tooltip="{content: trans('labels.literature_observations.found_on_tooltip')}">
+            <template v-slot:label>
+<label for="found_on" class="label">
+              <b-tooltip :label="trans('labels.literature_observations.found_on_tooltip')" class="is-dashed">
                 {{ trans('labels.literature_observations.found_on') }}
-              </span>
+              </b-tooltip>
             </label>
+</template>
 
             <b-input id="found_on" name="found_on" v-model="form.found_on"/>
           </b-field>
@@ -221,8 +301,8 @@
       >
         <b-timepicker
           id="time"
-          :value="time"
-          @input="onTimeInput"
+          :model-value="time"
+          @update:model-value="onTimeInput"
           :placeholder="trans('labels.field_observations.click_to_select')"
           icon="clock-o"
           :mobile-native="false"
@@ -240,11 +320,13 @@
             :type="form.errors.has('project') ? 'is-danger' : null"
             :message="form.errors.has('project') ? form.errors.first('project') : null"
           >
-            <label for="project" class="label" slot="label">
-              <span class="is-dashed" v-tooltip="{content: trans('labels.literature_observations.project_tooltip')}">
+            <template v-slot:label>
+<label for="project" class="label">
+              <b-tooltip :label="trans('labels.literature_observations.project_tooltip')" class="is-dashed">
                 {{ trans('labels.literature_observations.project') }}
-              </span>
+              </b-tooltip>
             </label>
+</template>
 
             <b-input id="project" name="project" v-model="form.project"/>
           </b-field>
@@ -315,31 +397,33 @@
 
     <hr>
 
+    <b-tooltip :label="trans('labels.field_observations.save_tooltip')">
     <button
       type="submit"
-      class="button is-primary"
+      class="button is-primary mr-2"
       :class="{
           'is-loading': submittingWithRedirect
       }"
       @click.prevent="submitWithRedirect"
-      v-tooltip="{content: trans('labels.field_observations.save_tooltip')}"
     >
       {{ trans('buttons.save') }}
     </button>
+    </b-tooltip>
 
+    <b-tooltip :label="trans('labels.field_observations.save_more_tooltip')">
     <button
       type="submit"
-      class="button is-primary"
+      class="button is-primary mr-2"
       :class="{
           'is-outlined': !submittingWithoutRedirect,
           'is-loading': submittingWithoutRedirect
       }"
       @click.prevent="submitWithoutRedirect"
       v-if="submitMore"
-      v-tooltip="{content: trans('labels.field_observations.save_more_tooltip')}"
     >
       {{ trans('buttons.save_more') }}
     </button>
+    </b-tooltip>
 
     <a :href="cancelUrl" class="button is-text" @click="onCancel">{{ trans('buttons.cancel') }}</a>
   </form>
@@ -413,6 +497,9 @@ export default {
           identified_by: null,
           dataset: null,
           atlas_code: null,
+          dna_sequence: null,
+          dna_link: null,
+          microphotography_photos: [],
         }
       }
     },
@@ -503,6 +590,24 @@ export default {
 
     usesAtlasCodes() {
       return this.form.taxon ? this.form.taxon.uses_atlas_codes : false;
+    },
+
+    microphotographyType() {
+      return _find(this.observationTypes, { slug: 'microphotography' })
+    },
+
+    dnaType() {
+      return _find(this.observationTypes, { slug: 'dna' })
+    },
+
+    hasMicrophotographyType() {
+      return !!(this.microphotographyType
+        && _includes(this.form.observation_types_ids, this.microphotographyType.id))
+    },
+
+    hasDnaType() {
+      return !!(this.dnaType
+        && _includes(this.form.observation_types_ids, this.dnaType.id))
     }
   },
 
@@ -521,6 +626,11 @@ export default {
 
       // If crop is not set on existing photos, we can't crop them.
       observation.photos.forEach(photo => {
+        photo.crop = null
+      })
+
+      // Same for microphotography photos.
+      ;(observation.microphotography_photos || []).forEach(photo => {
         photo.crop = null
       })
 
@@ -549,6 +659,14 @@ export default {
     clearPhotos() {
       [1, 2, 3].forEach(number => {
         this.$refs[`photoUpload-${number}`].clearPhoto()
+      })
+
+      [1, 2, 3].forEach(number => {
+        const photoUpload = this.$refs[`microphotographyUpload-${number}`]
+
+        if (photoUpload) {
+          photoUpload.clearPhoto()
+        }
       })
     },
 
@@ -817,6 +935,78 @@ export default {
       photo.license = license
 
       this.form.photos[photoIndex] = photo
+    },
+
+    /**
+     * Add uploaded microphotography photo to the form.
+     *
+     * @param {Object} image
+     */
+    onMicrophotographyPhotoUploaded(image) {
+      this.form.microphotography_photos.push({
+        path: image.path,
+        crop: image.crop,
+        license: image.license
+      })
+    },
+
+    /**
+     * Remove microphotography photo from form.
+     *
+     * @param {Object} image
+     */
+    onMicrophotographyPhotoRemoved(image) {
+      _remove(this.form.microphotography_photos, { path: image.path })
+    },
+
+    /**
+     * Add/remove cropping information for microphotography photo.
+     *
+     * @param {Object} croppedImage
+     */
+    onMicrophotographyPhotoCropped(croppedImage) {
+      const photoIndex = _findIndex(this.form.microphotography_photos, { path: croppedImage.path })
+
+      if (photoIndex >= 0) {
+        const photo = _cloneDeep(this.form.microphotography_photos[photoIndex])
+
+        photo.crop = croppedImage.crop
+
+        this.form.microphotography_photos.splice(photoIndex, 1, photo)
+      }
+    },
+
+    /**
+     * Change microphotography photo license.
+     *
+     * @param {Number} photoIndex
+     * @param {Number} license
+     */
+    onMicrophotographyLicenseChanged(photoIndex, license) {
+      const photo = _cloneDeep(this.form.microphotography_photos[photoIndex])
+
+      photo.license = license
+
+      this.form.microphotography_photos[photoIndex] = photo
+    },
+
+    /**
+     * Get microphotography photo attribute.
+     *
+     * @param  {Number} [photoIndex=0]
+     * @param  {String} [attribute='url']
+     * @return {String}
+     */
+    getMicrophotographyPhotoAttribute(photoIndex = 0, attribute = 'url') {
+      let value = _get(this.observation, `microphotography_photos.${photoIndex}.${attribute}`, '')
+
+      if (attribute === 'url' && value) {
+        const updated = dayjs(_get(this.observation, `microphotography_photos.${photoIndex}.updated_at`, null))
+
+        value += updated.isValid() ? `?v=${updated.unix()}` : ''
+      }
+
+      return value
     }
   }
 }

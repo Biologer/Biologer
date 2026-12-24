@@ -22,13 +22,13 @@
     >
       <template #top-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>
       <template #bottom-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>
@@ -45,6 +45,15 @@
       <b-table-column field="view_group" :label="trans('labels.exports.group_name')" sortable>
         <template #default="{ row }">
           {{ row.view_group.name }}
+        </template>
+        <template #header="{ column }">
+          <nz-sortable-column-header :column="column" :sort="{ field: sortField, order: sortOrder }" />
+        </template>
+      </b-table-column>
+
+      <b-table-column field="observer" :label="trans('labels.field_observations.observer')" sortable>
+        <template #default="{ row }">
+          {{ row.observer }}
         </template>
         <template #header="{ column }">
           <nz-sortable-column-header :column="column" :sort="{ field: sortField, order: sortOrder }" />
@@ -116,7 +125,7 @@
         <a @click="confirmRemove(row)"><b-icon icon="trash"></b-icon></a>
       </b-table-column>
 
-      <b-modal :active="activityLog.length > 0" @close="activityLog = []" has-modal-card>
+      <b-modal :model-value="activityLog.length > 0" @close="activityLog = []" has-modal-card>
         <div class="modal-card">
           <div class="modal-card-head">
             <b-icon icon="history" />

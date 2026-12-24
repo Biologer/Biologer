@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\LiteratureObservationsImportController;
 use App\Http\Controllers\Admin\PublicationsController;
 use App\Http\Controllers\Admin\TaxaController as AdminTaxaController;
 use App\Http\Controllers\Admin\TaxonomyController;
+use App\Http\Controllers\Admin\TimedCountObservationsController as AdminTimedCountObservationsController;
 use App\Http\Controllers\Admin\UsersController;
 use App\Http\Controllers\Admin\ViewGroupsController;
 use App\Http\Controllers\AnnouncementsController;
@@ -63,6 +64,12 @@ Route::get('photos/{photo}/file', [PhotosController::class, 'file'])
 Route::get('photos/{photo}/public', [PhotosController::class, 'public'])
     ->middleware('signed')
     ->name('photos.public');
+Route::get('microphotography-photos/{photo}/file', [PhotosController::class, 'microphotographyFile'])
+    ->middleware('auth:web,api')
+    ->name('microphotography-photos.file');
+Route::get('microphotography-photos/{photo}/public', [PhotosController::class, 'microphotographyPublic'])
+    ->middleware('signed')
+    ->name('microphotography-photos.public');
 
 Route::group([
     'prefix' => LaravelLocalization::setLocale(),
@@ -337,6 +344,18 @@ Route::group([
 
             Route::post('taxonomy/sync', [TaxonomyController::class, 'syncTaxon'])
                 ->name('taxonomy.sync');
+
+            Route::get('timed-count-observations', [AdminTimedCountObservationsController::class, 'index'])
+                ->middleware('role:admin')
+                ->name('timed-count-observations.index');
+
+            Route::get('timed-count-observations/{timedCountObservation}', [AdminTimedCountObservationsController::class, 'show'])
+                ->middleware('role:admin')
+                ->name('timed-count-observations.show');
+
+            Route::get('timed-counts/{timedCountObservation}/field-observations', [AdminTimedCountObservationsController::class, 'fieldObservations'])
+                ->middleware('role:admin')
+                ->name('timed-counts.field-observations');
         });
     });
 });

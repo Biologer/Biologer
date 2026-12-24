@@ -6,6 +6,7 @@
             list-route="api.public-field-observations.index"
             view-route="contributor.public-field-observations.show"
             empty="{{ __('No data...') }}"
+            :stages="{{ \App\Stage::all() }}"
             show-observer
             show-status
             export-url="{{ route('api.public-field-observation-exports.store') }}"

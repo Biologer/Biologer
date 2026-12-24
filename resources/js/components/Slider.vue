@@ -20,18 +20,21 @@
       </a>
     </div>
 
-    <tn-slider class='thumbnails' :index='item' :count='thumbnailNumber' v-if="withThumbnails && moreThanOne">
-      <tn-item
-        v-for='(image,i) in items'
-        :key="i"
-        @on-item-click='setCurrentSlide(i)'
-        :class="{'active': isCurrent(i)}"
-      >
-        <img v-lazy="image.url">
+    <div class="thumbnails" v-if="withThumbnails && moreThanOne">
+      <div class="tn-transform-wrapper">
+        <div
+          v-for="(image, i) in items"
+          :key="i"
+          class="tn-item"
+          :class="{ 'active': isCurrent(i) }"
+          @click="setCurrentSlide(i)"
+        >
+          <img v-lazy="image.url">
 
-        <div class="inner-shadow"></div>
-      </tn-item>
-    </tn-slider>
+          <div class="inner-shadow"></div>
+        </div>
+      </div>
+    </div>
 
     <!-- The dots/circles -->
     <div class="dots" v-else-if="moreThanOne">
@@ -46,16 +49,8 @@
 </template>
 
 <script>
-import 'thumbnail-slider/dist/thumbnailSlider.css'
-import { TnSlider, TnItem } from 'thumbnail-slider'
-
 export default {
   name: 'nzSlider',
-
-  components: {
-    'tn-item': TnItem,
-    'tn-slider': TnSlider,
-  },
 
   props: {
     items: {

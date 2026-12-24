@@ -1,30 +1,7 @@
 <template>
   <div class="spatial-input">
     <b-field :label="trans('labels.field_observations.map')" class="is-required">
-      <gmap-map
-        style="width: 100%; min-height: 400px"
-        :center="centerCoordinates"
-        :zoom="center.zoom"
-        @click="setMarker"
-        @zoom_changed="onZoomChanged"
-        :options="{streetViewControl:false}"
-      >
-        <gmap-marker
-          :position="position"
-          :clickable="true"
-          :draggable="true"
-          @dragend="setMarker"
-        />
-
-        <gmap-circle
-          v-if="position && newAccuracy"
-          :center="position"
-          :radius="newAccuracy"
-          :editable="true"
-          @radius_changed="updateRadius"
-          :options="{ strokeWeight: .75 }"
-        />
-      </gmap-map>
+      <div ref="map" style="width: 100%; min-height: 400px"></div>
     </b-field>
 
     <div class="has-text-right">
@@ -95,6 +72,7 @@
 
 <script>
 import _debounce from 'lodash/debounce'
+import { setOptions, importLibrary } from '@googlemaps/js-api-loader'
 
 const ZOOM_ONE = 6144000
 
@@ -136,7 +114,10 @@ export default {
       emptyAccuracy: this.calculateEmptyAccuracy(window.App.gmaps.center.zoom),
       showDetails: false,
       elevationService: null,
-      center: window.App.gmaps.center
+      center: window.App.gmaps.center,
+      map: null,
+      marker: null,
+      circle: null
     }
   },
 
@@ -195,20 +176,142 @@ export default {
 
   watch: {
     /**
-     * Get elevation when coordinates change.
+     * Get elevation when coordinates change and keep the
+     * map overlays in sync with them.
      */
     position(value) {
       if (this.coordinatesSet) {
         this.getElevation(value)
       }
+
+      if (this.marker) {
+        this.marker.setPosition(value)
+      }
+
+      this.syncCircle()
     },
+
+    /**
+     * Keep the accuracy circle radius in sync.
+     */
+    newAccuracy() {
+      this.syncCircle()
+    }
   },
 
-  created() {
+  async mounted() {
+    // The Maps script is only loaded on the pages that actually
+    // render this component (window.App.gmaps.load is set there).
+    if (!window.App.gmaps || !window.App.gmaps.load) {
+      return
+    }
+
+    await this.initMap()
+
     this.setCurrentLocationAsMapCenter()
   },
 
   methods: {
+    /**
+     * Get the map type saved from a previous session, or the
+     * default road map if nothing is saved.
+     *
+     * @return {string}
+     */
+    savedMapTypeId() {
+      try {
+        return localStorage.getItem('biologer-map-type') || google.maps.MapTypeId.ROADMAP
+      } catch (e) {
+        return google.maps.MapTypeId.ROADMAP
+      }
+    },
+
+    /**
+     * Load the Google Maps script and set up the map, marker and
+     * accuracy circle imperatively.
+     */
+    async initMap() {
+      // The v2 functional API of @googlemaps/js-api-loader replaced the
+      // old Loader class (option names changed: apiKey -> key, version -> v).
+      setOptions({
+        key: window.App.gmaps.apiKey,
+        v: 'weekly',
+        libraries: ['drawing'],
+        language: document.documentElement.lang
+      })
+
+      await importLibrary('maps')
+
+      this.map = new google.maps.Map(this.$refs.map, {
+        center: this.centerCoordinates,
+        zoom: this.center.zoom,
+        streetViewControl: false,
+        mapTypeId: this.savedMapTypeId(),
+        mapTypeControl: true,
+        mapTypeControlOptions: {
+          style: google.maps.MapTypeControlStyle.DEFAULT
+        }
+      })
+
+      // Remember the map type the user selected so subsequent
+      // maps open with the same type by default.
+      this.map.addListener('maptypeid_changed', () => {
+        try {
+          localStorage.setItem('biologer-map-type', this.map.getMapTypeId())
+        } catch (e) {
+          // Storage may be unavailable (private mode); ignore.
+        }
+      })
+
+      this.map.addListener('click', (event) => {
+        this.setMarker(event.latLng)
+      })
+
+      this.map.addListener('zoom_changed', () => {
+        this.onZoomChanged(this.map.getZoom())
+      })
+
+      this.marker = new google.maps.Marker({
+        map: this.map,
+        position: this.position,
+        draggable: true
+      })
+
+      this.marker.addListener('dragend', () => {
+        this.setMarker(this.marker.getPosition())
+      })
+
+      this.syncCircle()
+    },
+
+    /**
+     * Create or update the editable accuracy circle.
+     */
+    syncCircle() {
+      if (!this.map || !this.position || !this.newAccuracy) {
+        return
+      }
+
+      if (this.circle) {
+        this.circle.setCenter(this.position)
+        this.circle.setRadius(this.newAccuracy)
+
+        return
+      }
+
+      this.circle = new google.maps.Circle({
+        map: this.map,
+        center: this.position,
+        radius: this.newAccuracy,
+        editable: true,
+        strokeWeight: .75
+      })
+
+      this.circle.addListener('radius_changed', () => {
+        this.updateRadius(this.circle.getRadius())
+      })
+    },
+
     /**
      * Cast to number or null.
      *
@@ -256,7 +359,6 @@ export default {
 
     /**
      * Handle latitude input.
-     *
      * @param {Object} event
      */
     onLatitudeInput: _debounce(function (event) {
@@ -274,7 +376,6 @@ export default {
 
     /**
     * Handle accuracy input.
-    *
     * @param {Object} event
     */
     onAccuracyInput: _debounce(function (event) {
@@ -292,7 +393,6 @@ export default {
 
     /**
      * Handle elevation input.
-     *
      * @param {Object} event
      */
     onElevationInput(event) {
@@ -311,11 +411,11 @@ export default {
     /**
      * Update coordinates from marker position.
      *
-     * @param {Object} position
+     * @param {google.maps.LatLng} position
      */
     setMarker(position) {
-      const lat = position.latLng.lat().toFixed(6)
-      const lng = position.latLng.lng().toFixed(6)
+      const lat = position.lat().toFixed(6)
+      const lng = position.lng().toFixed(6)
 
       this.updateLatitude(lat)
       this.updateLongitude(lng)
@@ -339,11 +439,11 @@ export default {
     /**
      * Get elevation using Google's service.
      *
-     * @param  {Object} position
+     * @param {Object} position
      */
     getElevation(position) {
       // Do nothing if we still don't have gmaps library loaded.
-      if (!google || !google.maps || !google.maps.ElevationService) {
+      if (!window.google || !google.maps || !google.maps.ElevationService) {
         return
       }
 
@@ -403,6 +503,11 @@ export default {
         this.center.latitude = position.coords.latitude
         this.center.longitude = position.coords.longitude
         this.center.zoom = 10
+
+        if (this.map) {
+          this.map.setCenter({lat: this.center.latitude, lng: this.center.longitude})
+          this.map.setZoom(10)
+        }
       })
     }
   }

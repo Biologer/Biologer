@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('body')
-<nz-navbar inline-template>
+<nz-navbar v-slot="navbar">
     <nav class="navbar shadow border-t-4 border-primary">
         <div class="container is-fluid">
             <div class="navbar-brand">
@@ -9,21 +9,21 @@
                     <img src="{{ asset('img/logo.svg') }}" alt="{{ config('app.name') }}" class="navbar-logo">
                 </a>
 
-                <div class="navbar-burger" :class="{ 'is-active': active }" @click="toggle">
+                <div class="navbar-burger" :class="{ 'is-active': navbar.active }" @click="navbar.toggle">
                     <span></span>
                     <span></span>
                     <span></span>
                 </div>
             </div>
 
-            <div id="navbar-menu" class="navbar-menu is-hidden-touch" :class="{ 'is-active': active }">
+            <div id="navbar-menu" class="navbar-menu is-hidden-touch" :class="{ 'is-active': navbar.active }">
                 <div class="navbar-end">
-                    <div class="navbar-item has-dropdown is-hoverable" @click="toggleDropdown('about')">
+                    <div class="navbar-item has-dropdown is-hoverable" @click="navbar.toggleDropdown('about')">
                         <a class="navbar-link is-flex-touch">
                             <span>{{ __('navigation.about') }}</span>
                         </a>
 
-                        <div class="navbar-dropdown is-boxed is-right" id="about-dropdown-menu" :class="{ 'is-active': activeDropdown === 'about' }">
+                        <div class="navbar-dropdown is-boxed is-right" id="about-dropdown-menu" :class="{ 'is-active': navbar.activeDropdown === 'about' }">
                             <a class="navbar-item" href="{{ route('pages.about.about-project') }}">
                                 {{ __('navigation.about_project') }}
                             </a>
@@ -54,12 +54,12 @@
                         </a>
                     </div>
 
-                    <div class="navbar-item has-dropdown is-hoverable" @click="toggleDropdown('user')">
+                    <div class="navbar-item has-dropdown is-hoverable" @click="navbar.toggleDropdown('user')">
                         <a class="navbar-link is-flex-touch">
                             @include('components.icon', ['icon' => 'user'])
                         </a>
 
-                        <div class="navbar-dropdown is-boxed is-right" id="user-dropdown-menu" :class="{ 'is-active': activeDropdown === 'user' }">
+                        <div class="navbar-dropdown is-boxed is-right" id="user-dropdown-menu" :class="{ 'is-active': navbar.activeDropdown === 'user' }">
                             <div class="navbar-item is-flex-touch">
                                 <b class="is-size-6">{{ auth()->user()->full_name }}</b>
                             </div>

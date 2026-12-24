@@ -85,7 +85,9 @@
     }
 
     .thumbnails {
+        display: flex;
         align-items: center;
+        overflow-x: auto;
 
         .tn-item {
             text-align: center;

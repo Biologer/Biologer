@@ -57,7 +57,7 @@
     <hr>
 
     <b-field :label="trans('labels.taxa.native_name')">
-      <b-tabs size="is-small" class="block" @change="(index) => focusOnTranslation(index, 'native_name')">
+      <b-tabs size="is-small" class="block" :model-value="0" @update:model-value="(index) => focusOnTranslation(index, 'native_name')">
         <b-tab-item :label="trans('languages.' + data.name)" v-for="(data, locale) in supportedLocales" :key="locale">
           <b-input v-model="form.native_name[locale]" :ref="`native_name-${locale}`" v-bind:disabled="taxonomy"/>
         </b-tab-item>
@@ -65,7 +65,7 @@
     </b-field>
 
     <b-field :label="trans('labels.taxa.description')">
-      <b-tabs size="is-small" class="block" @change="(index) => focusOnTranslation(index, 'description')">
+      <b-tabs size="is-small" class="block" :model-value="0" @update:model-value="(index) => focusOnTranslation(index, 'description')">
         <b-tab-item :label="trans('languages.' + data.name)" v-for="(data, locale) in supportedLocales" :key="locale">
           <nz-wysiwyg v-model="form.description[locale]" :ref="`description-${locale}`" :disabled="taxonomy"/>
         </b-tab-item>
@@ -258,13 +258,13 @@
         <b-input id="synonym_name" maxlength="50" v-model="synonym_name"
                  :placeholder="trans('labels.taxa.synonym_name')"
                  expanded
-                 v-on:keydown.native.enter.prevent="addSynonym"
+                 v-on:keydown.enter.prevent="addSynonym"
                  v-bind:disabled="taxonomy"
         />
         <b-input id="synonym_author" maxlength="50" v-model="synonym_author"
                  :placeholder="trans('labels.taxa.synonym_author')"
                  expanded
-                 v-on:keydown.native.enter.prevent="addSynonym"
+                 v-on:keydown.enter.prevent="addSynonym"
                  v-bind:disabled="taxonomy"
         />
 
@@ -280,7 +280,7 @@
 
     <button
       type="submit"
-      class="button is-primary"
+      class="button is-primary mr-2"
       :class="{
           'is-loading': form.processing
       }"
@@ -549,7 +549,8 @@ export default {
      */
     removeSynonym(index) {
       this.removedSynonyms.push(this.synonyms[index]);
-      this.$delete(this.synonyms, index);
+      // Vue 3 reactivity handles array mutation (Vue.delete is removed).
+      this.synonyms.splice(index, 1);
     }
 
   },

@@ -150,6 +150,16 @@ class ViewGroup extends Model
     }
 
     /**
+     * Genera and lower taxa in the group.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function genusOrLower()
+    {
+        return $this->allTaxa()->genusOrLower();
+    }
+
+    /**
      * Description translation in current locale.
      *
      * @return string
@@ -241,6 +251,19 @@ class ViewGroup extends Model
     public function paginatedSpeciesList($perPage = 30)
     {
         return $this->species()->when($this->only_observed_taxa, function ($query) {
+            $query->observed();
+        })->orderByAncestry()->paginate($perPage);
+    }
+
+    /**
+     * Get paginated list of genera and species inside the group.
+     *
+     * @param  int  $perPage
+     * @return \Illuminate\Pagination\Paginator
+     */
+    public function paginatedGenusOrLowerList($perPage = 30)
+    {
+        return $this->genusOrLower()->when($this->only_observed_taxa, function ($query) {
             $query->observed();
         })->orderByAncestry()->paginate($perPage);
     }

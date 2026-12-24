@@ -122,6 +122,8 @@ return [
         'found_on_tooltip' => 'Možete popuniti ovo polje ako je vrsta nađena na domaćinu (npr. latinski naziv biljke hraniteljice gusjenice), izmetu (npr. izmet koze za skarabeje), strvini (za tvrdokrilce strvinare), supstrat, itd.',
         'sex' => 'Spol',
         'stage' => 'Životni stadij',
+        'life_stage' => 'Životni stadij',
+        'without_taxon' => 'Bez taksona',
         'time' => 'Vrijeme',
         'observer' => 'Opažač',
         'identifier' => 'Determinator',
@@ -139,6 +141,11 @@ return [
         'dataset' => 'Set podataka',
         'mgrs10k' => 'MGRS 10K',
         'atlas_code' => 'Atlas kod',
+
+        'microphotography_photos' => 'Mikrofotografije',
+        'microphotography_photo_required' => 'Potrebna je barem jedna mikrofotografija kada je odabran tip nalaza mikrofotografija.',
+        'dna_sequence' => 'DNK Sekvenca',
+        'dna_link' => 'DNK Poveznica',
 
         'statuses' => [
             'approved' => 'Odobreno',
@@ -176,7 +183,7 @@ return [
         'apply_filters' => 'Primeni filtere',
         'with_header' => 'Sa nazivima kolona',
         'finished' => 'Gotovo! Možete preuzeti izvezen fajl.',
-        'columns' => 'Kolone',
+        'columns' => 'Sve kolone',
         'types' => [
             'custom' => 'Prolagođeno',
             'darwin_core' => 'Darwin Core',
@@ -196,7 +203,7 @@ return [
         'row_number' => 'Broj reda',
         'error' => 'Greška',
         'has_heading' => 'Prvi red sadrži nazive kolona',
-        'columns' => 'Kolone',
+        'columns' => 'Sve kolone',
         'user' => 'Za korisnika',
         'approve_curated' => 'Potvrdi nalaze za svojte koje uređujem',
     ],
@@ -262,6 +269,7 @@ return [
         'maximum_elevation' => 'Maksimalna nadmorska visina',
         'maximum_elevation_m' => 'Maksimalna nadmorska visina (m)',
         'stage' => 'Životni stadij',
+        'life_stage' => 'Životni stadij',
         'choose_a_stage' => 'Odaberite životni stadij',
         'sex' => 'Spol',
         'choose_a_value' => 'Odaberite vrijednost',

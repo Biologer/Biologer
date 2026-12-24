@@ -6,8 +6,8 @@
           <b-field grouped>
             <b-input
               :placeholder="trans('labels.users.search')"
-              :value="search"
-              @input="performSearch"
+              :model-value="search"
+              @update:model-value="performSearch"
               icon="search"
               expanded
             />
@@ -45,13 +45,13 @@
     >
       <template #top-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>
       <template #bottom-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>

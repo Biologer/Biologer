@@ -17,7 +17,7 @@
     </section>
 
     <footer class="modal-card-foot" style="justify-content: flex-end">
-      <a :href="link" class="button is-primary" :disabled="!link">
+      <a :href="link" class="button is-primary" :disabled="!link || undefined">
         <i class="fa fa-arrow-right" />
       </a>
     </footer>
@@ -50,7 +50,17 @@ export default {
 
   computed: {
     link() {
-      return this.selected && this.selected.first_species_id ? route('groups.species.show', {
+      if (!this.selected) {
+        return null;
+      }
+
+      // Genera are displayed on the public taxon page, which aggregates
+      // records of the whole genus and lists its species.
+      if (this.selected.rank === 'genus') {
+        return route('taxa.show', { taxon: this.selected.id });
+      }
+
+      return this.selected.first_species_id ? route('groups.species.show', {
         group: this.group,
         species: this.selected.first_species_id
       }) : null;

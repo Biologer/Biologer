@@ -8,7 +8,7 @@
       <div class="message-actions">
         <a :href="link">Read more</a>
 
-        <b-icon icon="check" @click.native="markAsRead" title="Mark as read" class="is-clickable" />
+        <b-icon icon="check" @click="markAsRead" title="Mark as read" class="is-clickable" />
       </div>
     </div>
   </article>

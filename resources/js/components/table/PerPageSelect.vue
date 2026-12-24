@@ -1,6 +1,10 @@
 <template>
   <b-field>
-    <b-select :value="value" @input="$emit('input', $event)" placeholder="Per page">
+    <b-select
+      :model-value="modelValue"
+      @update:model-value="$emit('update:modelValue', $event)"
+      placeholder="Per page"
+    >
       <option
         v-for="(option, index) in options"
         :value="option"
@@ -15,8 +19,10 @@ export default {
   name: 'nzPerPageSelect',
 
   props: {
-    value: Number,
+    modelValue: Number,
     options: Array,
-  }
+  },
+
+  emits: ['update:modelValue']
 }
 </script>

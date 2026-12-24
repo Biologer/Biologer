@@ -6,8 +6,8 @@
           <b-field>
             <b-input
               :placeholder="trans('labels.publications.search')"
-              :value="search"
-              @input="performSearch"
+              :model-value="search"
+              @update:model-value="performSearch"
               icon="search"
               expanded
             />
@@ -45,13 +45,13 @@
     >
       <template #top-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>
       <template #bottom-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>
@@ -168,6 +168,11 @@ export default {
   },
 
   methods: {
+    formatDateTime(dateTime) {
+      const d = dayjs(dateTime)
+      return d.isValid() ? d.format('D.M.YYYY HH:mm') : ''
+    },
+
     loadAsyncData() {
       this.loading = true
       this.checkedRows = []
@@ -261,11 +266,5 @@ export default {
     }
   },
 
-  filters: {
-    formatDateTime(dateTime) {
-      const d = dayjs(dateTime)
-      return d.isValid() ? d.format('D.M.YYYY HH:mm') : ''
-    }
-  }
 }
 </script>

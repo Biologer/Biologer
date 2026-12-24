@@ -40,6 +40,8 @@ class LiteratureObservation extends Model implements FlatArrayable
             'observer' => \App\Filters\LiteratureObservation\ObservationAttributeLikeFilter::class,
             'sort_by' => \App\Filters\SortBy::class,
             'project' => \App\Filters\LiteratureObservation\ObservationAttributeLikeFilter::class,
+            'stage' => \App\Filters\Stage::class,
+            'mgrs10k' => \App\Filters\LiteratureObservation\ObservationAttributeLikeFilter::class,
             'publication_id' => \App\Filters\LiteratureObservation\PublicationFilter::class,
             'updated_after' => \App\Filters\UpdatedAfter::class,
         ];

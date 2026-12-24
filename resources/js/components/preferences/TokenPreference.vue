@@ -146,7 +146,7 @@ export default {
     }, 1000);
   },
 
-  beforeDestroy() {
+  beforeUnmount() {
     clearInterval(this.expirationTimer);
   },
 

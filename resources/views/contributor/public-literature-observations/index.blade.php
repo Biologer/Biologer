@@ -6,6 +6,7 @@
             list-route="api.literature-observations.index"
             view-route="contributor.public-literature-observations.show"
             empty="{{ __('No data...') }}"
+            :stages="{{ \App\Stage::all() }}"
             export-url="{{ route('api.literature-observation-exports.store') }}"
             :export-columns="{{ $exportColumns }}"
         />

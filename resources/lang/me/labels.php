@@ -122,6 +122,8 @@ return [
         'found_on_tooltip' => 'Možete popuniti ovo polje ako je vrsta nađena na domaćinu (npr. latinski naziv biljke hraniteljke gusenice), izmet (npr. izmet koze za skarabeje), strvina (za tvrdokrilce strvinare), supstrat, itd.',
         'sex' => 'Pol',
         'stage' => 'Stadijum',
+        'life_stage' => 'Životni stadijum',
+        'without_taxon' => 'Bez taksona',
         'time' => 'Vrijeme',
         'observer' => 'Uočio',
         'identifier' => 'Identifikovao',
@@ -139,6 +141,11 @@ return [
         'dataset' => 'Set podataka',
         'mgrs10k' => 'MGRS 10K',
         'atlas_code' => 'Atlas kod',
+
+        'microphotography_photos' => 'Mikrofotografije',
+        'microphotography_photo_required' => 'Potrebna je bar jedna mikrofotografija kada je izabran tip nalaza mikrofotografija.',
+        'dna_sequence' => 'DNK Sekvenca',
+        'dna_link' => 'DNK Link',
 
         'statuses' => [
             'approved' => 'Odobreno',
@@ -176,7 +183,7 @@ return [
         'apply_filters' => 'Primjeni filtere',
         'with_header' => 'Sa nazivima kolona',
         'finished' => 'Gotovo! Možete preuzeti izvezenu datoteku.',
-        'columns' => 'Kolone',
+        'columns' => 'Sve kolone',
         'types' => [
             'custom' => 'Prilagođeno',
             'darwin_core' => 'Darwin Core',
@@ -196,7 +203,7 @@ return [
         'row_number' => 'Broj reda',
         'error' => 'Greška',
         'has_heading' => 'Prvi red sadrži nazive kolona',
-        'columns' => 'Kolone',
+        'columns' => 'Sve kolone',
         'user' => 'Za korisnika',
         'approve_curated' => 'Potvrdi nalaze za taksone koje uređujem',
     ],
@@ -262,6 +269,7 @@ return [
         'maximum_elevation' => 'Maksimalna nadmorska visina',
         'maximum_elevation_m' => 'Maksimalna nadmorska visina (m)',
         'stage' => 'Stadijum',
+        'life_stage' => 'Životni stadijum',
         'choose_a_stage' => 'Odaberite stadijum',
         'sex' => 'Pol',
         'choose_a_value' => 'Odaberite vrednost',

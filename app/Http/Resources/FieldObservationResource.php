@@ -17,6 +17,7 @@ class FieldObservationResource extends JsonResource
         $fieldObservation = parent::toArray($request);
 
         $fieldObservation['photos'] = PhotoResource::collection($this->observation->photos);
+        $fieldObservation['microphotography_photos'] = PhotoResource::collection($this->microphotographyPhotos);
         $fieldObservation['observed_by'] = ObscuredUserResource::make($this->observedBy);
         $fieldObservation['identified_by'] = ObscuredUserResource::make($this->identifiedBy);
         $fieldObservation['activity'] = ActivityResource::collection($this->activity);

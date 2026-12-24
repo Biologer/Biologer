@@ -28,6 +28,18 @@
 
                     <span class="is-hidden-tablet-only">{{ __('navigation.groups') }}</span>
                 </a>
+
+                @if ($group)
+                    <a href="{{ route('groups.species.index', ['group' => $group->id]) }}" class="button has-text-hidden-tablet-only m-1" title="{{ __('navigation.species_list') }}">
+                        <span class="icon has-text-grey">
+                            <i class="fa fa-list"></i>
+                        </span>
+
+                        <span class="is-hidden-tablet-only">{{ __('navigation.species_list') }}</span>
+                    </a>
+
+                    <nz-group-taxa-search-button :group="{{ $group->id }}" />
+                @endif
             </div>
         </nav>
 

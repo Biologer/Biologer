@@ -33,7 +33,12 @@ export default {
       this.filterIsActive = filterIsActive
 
       if (reload) {
-        this.$emit('filter')
+        // Vue 3 removed the instance event bus ($on/$emit for self-listening).
+        // Tables implement onFilterChanged() instead of listening for a
+        // self-emitted 'filter' event.
+        if (typeof this.onFilterChanged === 'function') {
+          this.onFilterChanged()
+        }
       }
     }
   }

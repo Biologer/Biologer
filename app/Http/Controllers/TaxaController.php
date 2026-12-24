@@ -24,10 +24,19 @@ class TaxaController
                 ->map->forGallery();
         }
 
+        // Group through which the taxon is part of a view group, used for
+        // the species list and "find in group" buttons. Root groups are
+        // excluded because their species list is not available.
+        $group = $taxon->viewGroups()
+            ->whereNotNull('parent_id')
+            ->orderBy('id')
+            ->first();
+
         return view('taxa.show', [
             'taxon' => $taxon,
             'photos' => $photos,
             'descendants' => $taxon->isGenusOrLower() ? $taxon->lowerRankDescendants() : collect(),
+            'group' => $group,
         ]);
     }
 

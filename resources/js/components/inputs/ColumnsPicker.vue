@@ -1,26 +1,28 @@
 <template>
   <sortable-list v-model="allColumns" class="columns-picker">
-    <div class="panel" slot-scope="{ items }">
-      <div class="panel-heading">
-        <b-checkbox :value="allChecked" @change.native="checkAll" />{{ title }}
-      </div>
-      <sortable-item v-for="(item) in items" :key="item.value">
-        <div class="panel-block">
-          <b-checkbox
-            v-model="checkedColumns"
-            :disabled="item.required"
-            :required="item.required"
-            :native-value="item.value"
-          >
-            {{ item.label }}
-          </b-checkbox>
-
-          <sortable-handle>
-            <b-icon icon="arrows-v" size="is-small"/>
-          </sortable-handle>
+    <template v-slot="{ items }">
+      <div class="panel">
+        <div class="panel-heading">
+          <b-checkbox :model-value="allChecked" @update:model-value="checkAll" />{{ title }}
         </div>
-      </sortable-item>
-    </div>
+        <sortable-item v-for="(item) in items" :key="item.value">
+          <div class="panel-block">
+            <b-checkbox
+              v-model="checkedColumns"
+              :disabled="item.required"
+              :required="item.required"
+              :native-value="item.value"
+            >
+              {{ item.label }}
+            </b-checkbox>
+
+            <sortable-handle v-if="sortable">
+              <b-icon icon="arrows-v" size="is-small"/>
+            </sortable-handle>
+          </div>
+        </sortable-item>
+      </div>
+    </template>
   </sortable-list>
 </template>
 
@@ -36,7 +38,7 @@ export default {
   },
 
   props: {
-    value: {
+    modelValue: {
       type: Array,
       default: () =>[]
     },
@@ -49,13 +51,18 @@ export default {
     title: {
       type: String,
       default: () => 'Columns'
+    },
+
+    sortable: {
+      type: Boolean,
+      default: () => true
     }
   },
 
   data() {
     return {
       allColumns: this.columns,
-      checkedColumns: _uniq(this.value.concat(this.columns.filter((column) => column.required).map((column) => column.value))),
+      checkedColumns: _uniq(this.modelValue.concat(this.columns.filter((column) => column.required).map((column) => column.value))),
     }
   },
 
@@ -78,14 +85,14 @@ export default {
     checked: {
       immediate: true,
       handler() {
-        this.$emit('input', this.checked)
+        this.$emit('update:modelValue', this.checked)
       }
     }
   },
 
   methods: {
-    checkAll(event) {
-      if (event.target.checked) {
+    checkAll(checked) {
+      if (checked) {
         this.checkedColumns = this.allColumns.map((column) => column.value)
       } else {
         this.checkedColumns = this.required.map((column) => column.value)
@@ -110,7 +117,14 @@ export default {
     }
 
     .panel-heading {
-      padding-left: 0.6em;
+      align-items: center;
+      display: flex;
+      font-size: 1rem;
+      padding: 0.5em 0.75em;
+
+      .checkbox {
+        margin-right: 0.0em;
+      }
     }
 
     .sortable-handle {

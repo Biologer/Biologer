@@ -1,6 +1,6 @@
 <template>
 	<b-field v-if="!haveImage" :message="error || null" :type="error ? 'is-danger' : null" expanded>
-		<b-upload @input="onInput" drag-drop expanded :disabled="uploading || loading">
+		<b-upload @update:model-value="onInput" drag-drop expanded :disabled="uploading || loading">
 			<section class="section is-relative" ref="uploadZone">
 				<div class="has-text-centered">
 					<div>
@@ -47,7 +47,7 @@
 				</div>
 
 				<div class="w-full" v-if="withLicense">
-					<b-select :value="image.license" @input="handleLicenseChanged" expanded>
+					<b-select :model-value="image.license" @update:model-value="handleLicenseChanged" expanded>
 						<option :value="null">{{ trans('labels.field_observations.default') }}</option>
 						<option v-for="(label, value) in licenses" :value="value" :key="value" v-text="label"></option>
 					</b-select>
@@ -55,7 +55,7 @@
 			</div>
 		</footer>
 
-		<nz-image-crop-modal :active.sync="showCropModal" :crop.sync="image.crop" :image-url="image.url" v-if="haveImage"/>
+		<nz-image-crop-modal v-model="showCropModal" v-model:crop="image.crop" :image-url="image.url" v-if="haveImage"/>
 
 		<nz-image-modal :items="[thumbnailUrl]" v-if="showModal" @close="showModal = false"/>
 	</div>

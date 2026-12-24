@@ -41,6 +41,9 @@ class FieldObservationDiff
             'identifier',
             'dataset',
             'atlas_code',
+            'dna_sequence',
+            'dna_link',
+            'microphotography_photos',
         ];
     }
 
@@ -86,6 +89,12 @@ class FieldObservationDiff
             'photos' => function ($fieldObservation) {
                 return [
                     'value' => $fieldObservation->observation->photos->pluck('id')->sortBy('id')->all(),
+                    'label' => null,
+                ];
+            },
+            'microphotography_photos' => function ($fieldObservation) {
+                return [
+                    'value' => $fieldObservation->microphotographyPhotos->pluck('id')->sortBy('id')->all(),
                     'label' => null,
                 ];
             },
