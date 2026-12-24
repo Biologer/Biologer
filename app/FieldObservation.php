@@ -58,6 +58,7 @@ class FieldObservation extends Model implements FlatArrayable
             'taxon' => \App\Filters\FieldObservation\Taxon::class,
             'taxonId' => \App\Filters\NullFilter::class,
             'includeChildTaxa' => \App\Filters\NullFilter::class,
+            'withoutTaxon' => \App\Filters\FieldObservation\WithoutTaxon::class,
             'year' => \App\Filters\FieldObservation\ObservationAttribute::class,
             'month' => \App\Filters\FieldObservation\ObservationAttribute::class,
             'day' => \App\Filters\FieldObservation\ObservationAttribute::class,

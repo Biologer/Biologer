@@ -123,6 +123,7 @@ return [
         'sex' => 'Pol',
         'stage' => 'Stadijum',
         'life_stage' => 'Životni stadijum',
+        'without_taxon' => 'Bez taksona',
         'time' => 'Vreme',
         'observer' => 'Uočio',
         'identifier' => 'Identifikovao',

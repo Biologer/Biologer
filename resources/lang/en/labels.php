@@ -123,6 +123,7 @@ return [
         'sex' => 'Sex',
         'stage' => 'Stage',
         'life_stage' => 'Life Stage',
+        'without_taxon' => 'Without taxon',
         'time' => 'Time',
         'observer' => 'Observer',
         'identifier' => 'Identifier',

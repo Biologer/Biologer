@@ -273,4 +273,29 @@ final class GetFieldObservationsTest extends TestCase
             ],
         ]);
     }
+
+    #[Test]
+    public function authenticated_user_can_get_their_field_observations_without_taxon(): void
+    {
+        Passport::actingAs($user = User::factory()->create());
+
+        $withoutTaxonObservation = ObservationFactory::createFieldObservation([
+            'taxon_id' => null,
+            'created_by_id' => $user->id,
+        ]);
+
+        ObservationFactory::createFieldObservation([
+            'taxon_id' => Taxon::factory()->create(['name' => 'Cerambyx cerdo', 'rank' => 'species'])->id,
+            'created_by_id' => $user->id,
+        ]);
+
+        $response = $this->get('/api/my/field-observations?withoutTaxon=1');
+
+        $response->assertOk();
+        $response->assertJson([
+            'data' => [
+                ['id' => $withoutTaxonObservation->id],
+            ],
+        ]);
+    }
 }

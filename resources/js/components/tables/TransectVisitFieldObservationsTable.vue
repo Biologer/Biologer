@@ -91,6 +91,7 @@
               :placeholder="trans('labels.field_observations.search_for_taxon')"
             />
             <b-checkbox v-model="newFilter.includeChildTaxa">{{ trans('labels.field_observations.include_lower_taxa') }}</b-checkbox>
+            <b-checkbox v-model="newFilter.withoutTaxon">{{ trans('labels.field_observations.without_taxon') }}</b-checkbox>
           </div>
 
           <b-field :label="trans('labels.field_observations.date')" class="column is-half">
@@ -836,6 +837,7 @@ export default {
         photos: null,
         observer: null,
         includeChildTaxa: false,
+        withoutTaxon: false,
         selectedTaxon: null,
         project: null,
         id: null,
