@@ -21,6 +21,7 @@ class FieldObservationsController
         $result = FieldObservation::with([
              'observation.taxon', 'observation.photos', 'activity.causer',
              'observation.types.translations', 'observedBy', 'identifiedBy',
+             'microphotographyPhotos',
         ])->filter($request)->isFieldObservation()->orderBy('id')->paginate($request->get('per_page', 15));
 
         return FieldObservationResource::collection($result);

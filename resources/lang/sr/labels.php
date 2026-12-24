@@ -102,7 +102,7 @@ return [
         'day' => 'Дан',
         'photos' => 'Фотографије',
         'upload' => 'Отпреми',
-        'map' => 'Мапа',
+        'map' => 'Карта',
         'latitude' => 'Географска ширина',
         'longitude' => 'Географска дужина',
         'accuracy_m' => 'Прецизност/Полупречник (m)',
@@ -140,6 +140,11 @@ return [
         'mgrs10k' => 'MGRS 10K',
         'atlas_code' => 'Атлас код',
 
+        'microphotography_photos' => 'Микрофотографије',
+        'microphotography_photo_required' => 'Потребна је бар једна микрофотографија када је изабран тип налаза микрофотографија.',
+        'dna_sequence' => 'ДНК Секвенца',
+        'dna_link' => 'ДНК Линк',
+
         'statuses' => [
             'approved' => 'Одобрено',
             'unidentifiable' => 'Немогућа идентификација',
@@ -176,7 +181,7 @@ return [
         'apply_filters' => 'Примени филтере',
         'with_header' => 'Са називима колона',
         'finished' => 'Готово! Можете преузети извезену датотеку.',
-        'columns' => 'Колоне',
+        'columns' => 'Све колоне',
         'types' => [
             'custom' => 'Прилагођено',
             'darwin_core' => 'Darwin Core',
@@ -196,7 +201,7 @@ return [
         'row_number' => 'Број реда',
         'error' => 'Грешка',
         'has_heading' => 'Први ред садржи називе колона',
-        'columns' => 'Колоне',
+        'columns' => 'Све колоне',
         'user' => 'За корисника',
         'approve_curated' => 'Потврди налазе за таксоне које уређујем',
     ],

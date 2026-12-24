@@ -95,6 +95,7 @@ class UsersController
 
         if (request()->has('roles_ids')) {
             $user->roles()->sync(request('roles_ids', []));
+            $user->load('roles');
         }
 
         if (request()->has('curated_taxa_ids')) {
@@ -109,8 +110,6 @@ class UsersController
 
             $user->sendEmailVerificationNotification();
         }
-
-        $user->load('roles');
 
         return new UserResource($user);
     }

@@ -1,0 +1,2 @@
+"use strict";(self.webpackChunk=self.webpackChunk||[]).push([[288],{3744:(n,e)=>{e.Z=(n,e)=>{const s=n.__vccOpts||n;for(const[n,c]of e)s[n]=c;return s}},8288:(n,e,s)=>{s.r(e),s.d(e,{default:()=>o});var c=s(821),t={class:"block"};const r={name:"nzTokenNone"};const o=(0,s(3744).Z)(r,[["render",function(n,e,s,r,o,u){return(0,c.wg)(),(0,c.iD)("div",t,[(0,c._)("h2",null,[(0,c._)("strong",null,(0,c.zw)(n.trans("Generate Access Token")),1)])])}]])}}]);
+//# sourceMappingURL=93091c56c0f175b7.js.map

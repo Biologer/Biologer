@@ -41,6 +41,9 @@ class FieldObservationDiff
             'identifier',
             'dataset',
             'atlas_code',
+            'dna_sequence',
+            'dna_link',
+            'microphotography_photos',
         ];
     }
 

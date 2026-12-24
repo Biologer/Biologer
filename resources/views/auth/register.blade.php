@@ -38,7 +38,7 @@
 
                     <nz-registration-form
                         :init-password-error="{{ json_encode($errors->first('password')) }}"
-                        inline-template
+                        v-slot="form"
                     >
                         <div class="box border-t-4 border-primary" inline-component>
                             <form action="{{ route('register') }}" method="POST">
@@ -117,15 +117,15 @@
                                                     type="password"
                                                     name="password"
                                                     class="input"
-                                                    :class="{'is-danger': passwordIsInvalid}"
+                                                    :class="{'is-danger': form.passwordIsInvalid}"
                                                     placeholder="{{ __('labels.register.password') }}"
-                                                    v-model="password"
-                                                    v-on:input="checkIfFixedPassword"
-                                                    v-on:blur="checkPassword"
+                                                    v-model="form.password"
+                                                    v-on:input="form.checkIfFixedPassword"
+                                                    v-on:blur="form.checkPassword"
                                                 />
                                             </div>
 
-                                            <p v-if="passwordIsInvalid" class="help is-danger" v-cloak>@{{ passwordError }}</p>
+                                            <p v-if="form.passwordIsInvalid" class="help is-danger" v-cloak>@{{ form.passwordError }}</p>
                                         </div>
                                     </div>
                                     <div class="column">
@@ -185,7 +185,7 @@
 
                                 <div class="field">
                                     <div class="control">
-                                        <button type="submit" class="button is-primary" :disabled="shouldBeDisabled">{{ __('buttons.register') }}</button>
+                                        <button type="submit" class="button is-primary" :disabled="form.shouldBeDisabled">{{ __('buttons.register') }}</button>
                                     </div>
                                 </div>
                             </form>

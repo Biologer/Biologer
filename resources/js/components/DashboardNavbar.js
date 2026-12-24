@@ -1,10 +1,14 @@
-import NzSidebar from '@/components/Sidebar'
-
 export default {
   name: 'nzDashboardNavbar',
 
-  components: {
-    NzSidebar
+  // The navbar markup lives in the layout blade and is passed to this
+  // component as its default slot, because the inline-template attribute
+  // was removed in Vue 3. The slot receives the component instance, so the
+  // blade markup can bind to the component's data and methods (e.g.
+  // `navbar.active`, `navbar.toggleSidebar`) the same way it did with
+  // inline-template.
+  render() {
+    return this.$slots.default ? this.$slots.default(this) : null
   },
 
   props: {

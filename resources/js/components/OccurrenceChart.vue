@@ -44,24 +44,24 @@
 
         <text x="400" y="590" font-size="20" fill="#000000" dominant-baseline="middle" text-anchor="middle">{{ monthsLabel }}</text>
 
-        <template v-for="(elevation, index) in negativeElevations">
-          <line x1="60" :y1="elevation.y" x2="800" :y2="elevation.y" stroke-width="1" :stroke="(index + 1) % 2 ? '#555555' : '#222222'" :key="`negative-y-line-${index}`" />
-          <text x="55" :y="elevation.y" font-size="20" fill="#000000" dominant-baseline="central" text-anchor="end" :key="`negative-y-label-${index}`">{{ elevation.value }}</text>
+        <template v-for="(elevation, index) in negativeElevations" :key="`negative-y-${index}`">
+          <line x1="60" :y1="elevation.y" x2="800" :y2="elevation.y" stroke-width="1" :stroke="(index + 1) % 2 ? '#555555' : '#222222'" />
+          <text x="55" :y="elevation.y" font-size="20" fill="#000000" dominant-baseline="central" text-anchor="end">{{ elevation.value }}</text>
         </template>
 
         <line x1="60" :y1="yForZeroElevation" x2="800" :y2="yForZeroElevation" stroke-width="2" stroke="#222222" />
         <text x="55" :y="yForZeroElevation" font-size="20" fill="#000000" dominant-baseline="central" text-anchor="end">0</text>
 
-        <template v-for="(elevation, index) in positiveElevations">
-          <line x1="60" :y1="elevation.y" x2="800" :y2="elevation.y" stroke-width="1" :stroke="(index + 1) % 2 ? '#555555' : '#222222'" :key="`positive-y-line-${index}`" />
-          <text x="55" :y="elevation.y" font-size="20" fill="#000000" dominant-baseline="central" text-anchor="end" :key="`positive-y-label-${index}`">{{ elevation.value }}</text>
+        <template v-for="(elevation, index) in positiveElevations" :key="`positive-y-${index}`">
+          <line x1="60" :y1="elevation.y" x2="800" :y2="elevation.y" stroke-width="1" :stroke="(index + 1) % 2 ? '#555555' : '#222222'" />
+          <text x="55" :y="elevation.y" font-size="20" fill="#000000" dominant-baseline="central" text-anchor="end">{{ elevation.value }}</text>
         </template>
       </g>
 
       <g>
         <!--Occurrence -->
-        <template v-for="(point, index) in preparedPoints">
-          <circle :cx="point.x" :cy="point.y" r="7" :fill="point.color" stroke-width="1" stroke="black" :key="`pount-${index}`" />
+        <template v-for="(point, index) in preparedPoints" :key="`pount-${index}`">
+          <circle :cx="point.x" :cy="point.y" r="7" :fill="point.color" stroke-width="1" stroke="black" />
         </template>
       </g>
 

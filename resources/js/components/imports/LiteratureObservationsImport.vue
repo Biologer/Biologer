@@ -16,7 +16,7 @@
     </div>
 
     <div v-else class="mb-4">
-      <b-notification type="is-success" :active.sync="showSuccessMessage">
+      <b-notification type="is-success" v-model="showSuccessMessage">
         {{ trans('imports.success') }}
       </b-notification>
 
@@ -37,7 +37,7 @@
           :error="submissionErrors.has('is_original_data')"
           :message="submissionErrors.first('is_original_data')"
         >
-          <b-select :value="isOriginalData" @input="handleIsOriginalDataInput" expanded>
+          <b-select :model-value="isOriginalData" @update:model-value="handleIsOriginalDataInput" expanded>
             <option :value="true">{{ trans('labels.literature_observations.original_data') }}</option>
             <option :value="false">{{ trans('labels.literature_observations.citation') }}</option>
           </b-select>
@@ -109,7 +109,7 @@
       <b-checkbox v-model="hasHeading">{{ trans('labels.imports.has_heading') }}</b-checkbox>
     </div>
 
-    <b-collapse :open="showColumnsSelection">
+    <b-collapse :model-value="showColumnsSelection">
       <nz-columns-picker :columns="columns" v-model="selectedColumns" :title="trans('labels.imports.columns')"/>
     </b-collapse>
 
@@ -118,7 +118,7 @@
       :data="validationErrors"
       :paginated="true"
       :per-page="30"
-      :current-page.sync="currentErrorsPage"
+      v-model:current-page="currentErrorsPage"
       class="is-danger"
     >
       <b-table-column field="row" :label="trans('labels.imports.row_number')" numeric v-slot="{ row }">

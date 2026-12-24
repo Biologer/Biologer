@@ -117,6 +117,6 @@ trait CanBeCurated
      */
     public function canBeApprovedBy(User $user)
     {
-        return $this->isSpeciesOrLower() && $this->isCuratedBy($user);
+        return $this->isGenusOrLower() && $this->isCuratedBy($user);
     }
 }

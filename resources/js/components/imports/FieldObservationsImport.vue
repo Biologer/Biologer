@@ -16,7 +16,7 @@
     </div>
 
     <div v-else>
-      <b-notification type="is-success" :active.sync="showSuccessMessage">
+      <b-notification type="is-success" v-model="showSuccessMessage">
         {{ trans('imports.success') }}
       </b-notification>
 
@@ -78,7 +78,7 @@
       </div>
     </div>
 
-    <b-collapse :open="showColumnsSelection">
+    <b-collapse :model-value="showColumnsSelection">
       <nz-columns-picker :columns="columns" v-model="selectedColumns" :title="trans('labels.imports.columns')"/>
     </b-collapse>
 
@@ -87,7 +87,7 @@
       :data="validationErrors"
       :paginated="true"
       :per-page="30"
-      :current-page.sync="currentErrorsPage"
+      v-model:current-page="currentErrorsPage"
       class="is-danger"
     >
       <b-table-column field="row" :label="trans('labels.imports.row_number')" numeric v-slot="{ row }">

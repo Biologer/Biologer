@@ -6,7 +6,7 @@
         :message="errors.has('year') ? errors.first('year'): ''"
         expanded
       >
-        <b-input :placeholder="placeholders.year" :value="year" @input="onYearInput" />
+        <b-input :placeholder="placeholders.year" :model-value="year" @update:model-value="onYearInput" />
       </b-field>
 
       <b-field
@@ -14,7 +14,7 @@
         :message="errors.has('month') ? errors.first('month'): ''"
         expanded
       >
-        <b-select :placeholder="placeholders.month" :value="month" @input="onMonthInput" expanded>
+        <b-select :placeholder="placeholders.month" :model-value="month" @update:model-value="onMonthInput" expanded>
           <option :value="null"></option>
           <option v-for="(month, index) in months" :value="(index + 1)" v-text="month" :key="`month-select-${index}`"></option>
         </b-select>
@@ -25,7 +25,7 @@
         :message="errors.has('day') ? errors.first('day'): ''"
         expanded
       >
-        <b-select :placeholder="placeholders.day" :value="day" @input="onDayInput" expanded>
+        <b-select :placeholder="placeholders.day" :model-value="day" @update:model-value="onDayInput" expanded>
           <option :value="null"></option>
           <option v-for="day in days" :value="day" v-text="day" :key="`day-select-${day}`"></option>
         </b-select>

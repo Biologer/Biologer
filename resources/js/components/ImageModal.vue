@@ -1,5 +1,5 @@
 <template>
-  <b-modal :active.sync="active" :can-cancel="['escape', 'x']" @close="onClose">
+  <b-modal v-model="active" :can-cancel="['escape', 'x']" @close="onClose">
     <div class="image-modal">
       <img :src="openImage">
 
@@ -25,7 +25,7 @@ export default {
       type: Array,
       default: () => []
     },
-    value: {
+    modelValue: {
       type: Number,
       default: 0
     }
@@ -33,7 +33,7 @@ export default {
 
   data() {
     return {
-      newValue: this.value,
+      newValue: this.modelValue,
       active: false
     }
   },
@@ -46,7 +46,7 @@ export default {
 
   watch: {
     newValue() {
-      this.$emit('input', this.newValue)
+      this.$emit('update:modelValue', this.newValue)
     },
 
     openImage: {
@@ -64,7 +64,7 @@ export default {
     this.active = Boolean(this.openImage)
   },
 
-  beforeDestroy() {
+  beforeUnmount() {
     document.removeEventListener('keyup', this.registerKeyListener)
   },
 

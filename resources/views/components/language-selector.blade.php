@@ -1,8 +1,10 @@
 <b-dropdown position="is-top-right" class="is-right" v-cloak>
-    <button class="button" slot="trigger">
+    <template v-slot:trigger>
+<button class="button">
         <span>{{ LaravelLocalization::getCurrentLocaleNative() }}</span>
         <b-icon icon="angle-up"></b-icon>
     </button>
+</template>
 
     @foreach(LaravelLocalization::getSupportedLocales() as $localeCode => $properties)
         <a href="{{ LaravelLocalization::getLocalizedURL($localeCode, null, [], true) }}"

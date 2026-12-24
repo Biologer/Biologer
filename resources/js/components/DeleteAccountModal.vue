@@ -19,7 +19,7 @@
     </section>
 
     <footer class="modal-card-foot">
-      <button class="button" type="button" @click="$parent.close()">{{ trans('buttons.cancel') }}</button>
+      <button class="button" type="button" @click="$emit('close')">{{ trans('buttons.cancel') }}</button>
 
       <button class="button is-danger" type="submit">{{ trans('labels.preferences.account.delete_account') }}</button>
     </footer>

@@ -44,7 +44,8 @@ export default {
 
       this.otherPersistentKeys().forEach(key => {
         if (previousState[key] !== undefined) {
-          this.$set(this, key, previousState[key])
+          // Vue 3 reactivity handles direct assignment (Vue.set is removed).
+          this[key] = previousState[key]
         }
       })
 

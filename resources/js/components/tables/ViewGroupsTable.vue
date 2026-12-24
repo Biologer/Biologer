@@ -4,9 +4,10 @@
       <div class="level-right is-flex-grow-1" v-if="hasActions">
         <div class="level-item">
           <b-dropdown position="is-bottom-left">
-            <button
+            <template v-slot:trigger>
+<button
               class="button is-touch-full"
-              slot="trigger"
+             
             >
               <span>{{ trans('labels.actions') }}</span>
 
@@ -14,6 +15,7 @@
                 <i class="fa fa-angle-down"></i>
               </span>
             </button>
+</template>
 
             <b-dropdown-item
               @click="openExportModal"
@@ -52,13 +54,13 @@
     >
       <template #top-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>
       <template #bottom-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>
@@ -93,7 +95,7 @@
       </template>
     </b-table>
 
-    <b-modal :active="showExportModal" @close="showExportModal = false" has-modal-card :can-cancel="[]">
+    <b-modal :model-value="showExportModal" @close="showExportModal = false" has-modal-card :can-cancel="[]">
       <nz-export-modal
         :checked="checkedIds"
         :filter="filter"
@@ -194,14 +196,17 @@ export default {
   created() {
     this.restoreState()
     this.loadAsyncData()
-    this.$on('filter', () => {
-      this.page = 1
-      this.saveState()
-      this.loadAsyncData()
-    })
   },
 
   methods: {
+    /**
+     * Called by FilterableTableMixin when the applied filter changes.
+     */
+    onFilterChanged() {
+      this.page = 1
+      this.saveState()
+      this.loadAsyncData()
+    },
     loadAsyncData() {
       this.loading = true
 
@@ -284,13 +289,17 @@ export default {
       this.showExportModal = false
 
       if (finishedExport.url) {
-        this.$buefy.modal.open({
-          parent: this,
+        const modal = this.$buefy.modal.open({
           component: ExportDownloadModal,
           canCancel: [],
           hasModalCard: true,
           props: {
             url: finishedExport.url,
+          },
+          events: {
+            // In Buefy 1 (Vue 3) events must be passed explicitly,
+            // otherwise they are not forwarded from the modal's component.
+            close: () => modal.close()
           }
         })
       } else {

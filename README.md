@@ -66,6 +66,41 @@ php artisan queue:work --tries 3
 
 You can use something like `supervisord` or `pm2` to make sure the process stays alive. If such tools are unavailable, you can run `start-queue.sh` script with a Cron job.
 
+### Docker
+
+For local development you can use [Laravel Sail](https://laravel.com/docs/sail), which runs the application in a PHP 8.5 container with a MySQL 8.0 server. Docker and Docker Compose must be installed on your machine.
+
+First, install the PHP dependencies on your host so that the Sail binary and its database helper scripts are available:
+
+```bash
+composer install
+cp .env.example .env
+```
+
+Then adjust `.env` for Docker: set `DB_HOST=mysql` so the application reaches the database container instead of the host. Other database variables (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) are shared with the MySQL container automatically.
+
+Start the containers:
+
+```bash
+./vendor/bin/sail up -d
+```
+
+Then run migrations and seed the data inside the container:
+
+```bash
+./vendor/bin/sail artisan migrate --seed
+./vendor/bin/sail artisan key:generate
+```
+
+The application will be available at `http://localhost` (or at the port set by `APP_PORT` in `.env`). To build front-end assets:
+
+```bash
+./vendor/bin/sail npm ci
+./vendor/bin/sail npm run dev
+```
+
+Stop the containers with `./vendor/bin/sail down`. Add the `-v` flag to also remove the MySQL data volume.
+
 ### Assets
 
 #### Front-end

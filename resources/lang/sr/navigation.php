@@ -63,7 +63,7 @@ return [
     'new_view_group' => 'Нова група за преглед',
     'edit_view_group' => 'Измени групу за преглед',
     'groups' => 'Групе',
-    'species_list' => 'Листа врста',
+    'species_list' => 'Списак врста',
     'find_in_group' => 'Пронађи у групи',
     'gallery' => 'Галерија',
     'privacy_policy' => 'Политика приватности',

@@ -26,7 +26,9 @@ export default {
     confirmSubmitMessage: {
       type: String,
       default() {
-        return this.trans('You are about to submit')
+        // In Vue 3 prop defaults are invoked with `this` bound to null,
+        // so the global `trans` helper (exposed on window in app.js) is used.
+        return window.trans('You are about to submit')
       }
     },
     shouldAskReason: Boolean,
@@ -35,7 +37,7 @@ export default {
     submitOnlyDirtyMessage: {
       type: String,
       default() {
-        return this.trans('There are no changes, the data will not be saved.')
+        return window.trans('There are no changes, the data will not be saved.')
       }
     }
   },
@@ -56,7 +58,7 @@ export default {
     document.addEventListener('keyup', this.registerKeyListener)
   },
 
-  beforeDestroy() {
+  beforeUnmount() {
     document.removeEventListener('keyup', this.registerKeyListener)
   },
 

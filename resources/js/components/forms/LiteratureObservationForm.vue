@@ -29,7 +29,7 @@
         :error="form.errors.has('is_original_data')"
         :message="form.errors.has('is_original_data') ? form.errors.first('is_original_data') : null"
       >
-        <b-select :value="form.is_original_data" @input="handleIsOriginalDataInput" expanded>
+        <b-select :model-value="form.is_original_data" @update:model-value="handleIsOriginalDataInput" expanded>
           <option :value="true">{{ trans('labels.literature_observations.original_data') }}</option>
           <option :value="false">{{ trans('labels.literature_observations.citation') }}</option>
         </b-select>
@@ -70,9 +70,9 @@
       />
 
       <nz-date-input
-        :year.sync="form.year"
-        :month.sync="form.month"
-        :day.sync="form.day"
+        v-model:year="form.year"
+        v-model:month="form.month"
+        v-model:day="form.day"
         :errors="form.errors"
         :label="trans('labels.literature_observations.date')"
         :placeholders="{
@@ -197,11 +197,11 @@
 
       <nz-spatial-input
         class="mb-4"
-        :latitude.sync="form.latitude"
-        :longitude.sync="form.longitude"
-        :location.sync="form.location"
-        :accuracy.sync="form.accuracy"
-        :elevation.sync="form.elevation"
+        v-model:latitude="form.latitude"
+        v-model:longitude="form.longitude"
+        v-model:location="form.location"
+        v-model:accuracy="form.accuracy"
+        v-model:elevation="form.elevation"
         @elevation-fetched="handleElevationFetched"
         :errors="form.errors"
         :has-other-errors="form.errors.has('minimum_elevation') || form.errors.has('maximum_elevation')"
@@ -297,11 +297,13 @@
           :type="form.errors.has('found_on') ? 'is-danger' : null"
           :message="form.errors.has('found_on') ? form.errors.first('found_on') : null"
         >
-          <label for="found_on" class="label" slot="label">
-            <span class="is-dashed" v-tooltip="{content: trans('labels.literature_observations.found_on_tooltip')}">
+          <template v-slot:label>
+<label for="found_on" class="label">
+            <b-tooltip :label="trans('labels.literature_observations.found_on_tooltip')" class="is-dashed">
               {{ trans('labels.literature_observations.found_on') }}
-            </span>
+            </b-tooltip>
           </label>
+</template>
 
           <b-input id="found_on" name="found_on" v-model="form.found_on"/>
         </b-field>
@@ -312,8 +314,8 @@
           :message="form.errors.has('time') ? form.errors.first('time') : null"
         >
           <b-timepicker
-            :value="time"
-            @input="onTimeInput"
+            :model-value="time"
+            @update:model-value="onTimeInput"
             :placeholder="trans('labels.literature_observations.click_to_select')"
             icon="clock-o"
             :mobile-native="false"
@@ -328,9 +330,9 @@
           <div class="column">
             <div class="field">
               <label for="project" class="label">
-                <span class="is-dashed" v-tooltip="{content: trans('labels.literature_observations.project_tooltip')}">
+                <b-tooltip :label="trans('labels.literature_observations.project_tooltip')" class="is-dashed">
                   {{ trans('labels.literature_observations.project') }}
-                </span>
+                </b-tooltip>
               </label>
 
               <b-input id="project" name="project" v-model="form.project"/>
@@ -380,43 +382,48 @@
 
     <hr>
 
+    <b-tooltip :label="trans('labels.literature_observations.save_tooltip')">
     <button
       type="submit"
-      class="button is-primary"
+      class="button is-primary mr-2"
       :class="{
         'is-loading': submittingWithRedirect
       }"
       @click.prevent="submitWithRedirect"
-      v-tooltip="{content: trans('labels.literature_observations.save_tooltip')}"
     >
       {{ trans('buttons.save') }}
     </button>
+    </b-tooltip>
 
+    <b-tooltip :label="trans('labels.literature_observations.save_more_tooltip')">
     <button
       type="submit"
-      class="button is-primary"
+      class="button is-primary mr-2"
       :class="{
         'is-outlined': !submittingWithoutRedirect,
         'is-loading': submittingWithoutRedirect
       }"
       @click.prevent="submitWithoutRedirect"
       v-if="submitMore"
-      v-tooltip="{content: trans('labels.literature_observations.save_more_tooltip')}">
+    >
       {{ trans('buttons.save_more') }}
     </button>
+    </b-tooltip>
 
+    <b-tooltip :label="trans('labels.literature_observations.save_more_same_taxon_tooltip')">
     <button
       type="button"
-      class="button is-primary"
+      class="button is-primary mr-2"
       :class="{
         'is-outlined': !submittingWithoutRedirectWithSameTaxon,
         'is-loading': submittingWithoutRedirectWithSameTaxon
       }"
       @click.prevent="submitWithoutRedirectWithSameTaxon"
       v-if="submitMoreWithSameTaxon"
-      v-tooltip="{content: trans('labels.literature_observations.save_more_same_taxon_tooltip')}">
+    >
       {{ trans('labels.literature_observations.save_more_same_taxon') }}
     </button>
+    </b-tooltip>
 
     <a :href="cancelUrl" class="button is-text" @click="onCancel">{{ trans('buttons.cancel') }}</a>
   </form>

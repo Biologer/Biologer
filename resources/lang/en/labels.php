@@ -140,6 +140,11 @@ return [
         'mgrs10k' => 'MGRS 10K',
         'atlas_code' => 'Atlas Code',
 
+        'microphotography_photos' => 'Microphotography Photos',
+        'microphotography_photo_required' => 'At least one microphotography photo is required when the microphotography observation type is selected.',
+        'dna_sequence' => 'DNA Sequence',
+        'dna_link' => 'DNA Link',
+
         'statuses' => [
             'approved' => 'Approved',
             'unidentifiable' => 'Unidentifiable',
@@ -176,7 +181,7 @@ return [
         'apply_filters' => 'Apply filters',
         'with_header' => 'With header',
         'finished' => 'Finished! You can now download you export.',
-        'columns' => 'Columns',
+        'columns' => 'All columns',
         'types' => [
             'custom' => 'Custom',
             'darwin_core' => 'Darwin Core',
@@ -196,7 +201,7 @@ return [
         'row_number' => 'Row Number',
         'error' => 'Error',
         'has_heading' => 'First row contains column titles',
-        'columns' => 'Columns',
+        'columns' => 'All columns',
         'user' => 'For User',
         'approve_curated' => 'Approve Curated',
     ],

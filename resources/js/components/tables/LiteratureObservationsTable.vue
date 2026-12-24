@@ -22,9 +22,10 @@
       <div class="level-right" v-if="hasActions">
         <div class="level-item">
           <b-dropdown position="is-bottom-left">
-            <button
+            <template v-slot:trigger>
+<button
               class="button is-touch-full"
-              slot="trigger"
+             
               :class="{'is-loading': actionRunning}"
             >
               <span>{{ trans('labels.actions') }}</span>
@@ -33,6 +34,7 @@
                   <i class="fa fa-angle-down"></i>
               </span>
             </button>
+</template>
 
             <b-dropdown-item
               @click="openExportModal"
@@ -47,7 +49,7 @@
       </div>
     </div>
 
-    <b-collapse :open="showFilter" class="mt-4">
+    <b-collapse :model-value="showFilter" class="mt-4">
       <form @submit.prevent="applyFilter">
         <div class="columns is-multiline">
           <div class="column is half">
@@ -149,17 +151,17 @@
       mobile-cards
 
       :checkable="hasActions"
-      :checked-rows.sync="checkedRows"
+      v-model:checked-rows="checkedRows"
     >
       <template #top-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>
       <template #bottom-left>
         <div class="level-item">
-          <nz-per-page-select :value="perPage" @input="onPerPageChange" :options="perPageOptions" />
+          <nz-per-page-select :model-value="perPage" @update:model-value="onPerPageChange" :options="perPageOptions" />
         </div>
         <div class="level-item">{{ showing }}</div>
       </template>
@@ -214,9 +216,9 @@
 
       <b-table-column field="publication_citation" :label="trans('labels.literature_observations.publication')">
         <template #default="{ row }">
-          <span v-tooltip="{ content: row.publication.citation }">
-            {{ row.publication.citation | truncate(50) }}
-          </span>
+          <b-tooltip :label="row.publication.citation">
+            {{ truncate(row.publication.citation, 50) }}
+          </b-tooltip>
         </template>
       </b-table-column>
 
@@ -255,7 +257,7 @@
       </template>
     </b-table>
 
-    <b-modal :active="activityLog.length > 0" @close="activityLog = []" has-modal-card>
+    <b-modal :model-value="activityLog.length > 0" @close="activityLog = []" has-modal-card>
       <div class="modal-card">
         <div class="modal-card-head">
           <b-icon icon="history" />
@@ -267,7 +269,7 @@
       </div>
     </b-modal>
 
-    <b-modal :active="showExportModal" @close="showExportModal = false" has-modal-card :can-cancel="[]">
+    <b-modal :model-value="showExportModal" @close="showExportModal = false" has-modal-card :can-cancel="[]">
       <nz-export-modal
         :checked="checkedIds"
         :filter="filter"
@@ -395,14 +397,31 @@ export default {
     this.restoreState()
     this.loadAsyncData()
 
-    this.$on('filter', () => {
-      this.page = 1
-      this.saveState()
-      this.loadAsyncData()
-    })
   },
 
   methods: {
+    /**
+     * Called by FilterableTableMixin when the applied filter changes.
+     */
+    onFilterChanged() {
+      this.page = 1
+      this.saveState()
+      this.loadAsyncData()
+    },
+    /**
+     * Filter to truncate string, accepts a length parameter
+     */
+    truncate(value, length) {
+      return value.length > length
+        ? value.substr(0, length) + '...'
+        : value
+    },
+
+    formatDateTime(dateTime) {
+      const d = dayjs(dateTime)
+      return d.isValid() ? d.format('D.M.YYYY HH:mm') : ''
+    },
+
     loadAsyncData() {
       this.loading = true
       this.checkedRows = []
@@ -525,13 +544,17 @@ export default {
       this.showExportModal = false
 
       if (finishedExport.url) {
-        this.$buefy.modal.open({
-          parent: this,
+        const modal = this.$buefy.modal.open({
           component: ExportDownloadModal,
           canCancel: [],
           hasModalCard: true,
           props: {
             url: finishedExport.url,
+          },
+          events: {
+            // In Buefy 1 (Vue 3) events must be passed explicitly,
+            // otherwise they are not forwarded from the modal's component.
+            close: () => modal.close()
           }
         })
       } else {
@@ -554,15 +577,5 @@ export default {
     }
   },
 
-  filters: {
-    /**
-     * Filter to truncate string, accepts a length parameter
-     */
-    truncate(value, length) {
-      return value.length > length
-        ? value.substr(0, length) + '...'
-        : value
-    }
-  }
 }
 </script>
