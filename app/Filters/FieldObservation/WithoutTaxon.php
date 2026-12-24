@@ -7,7 +7,7 @@ class WithoutTaxon
     public function apply($query, $value)
     {
         if (! filter_var($value, FILTER_VALIDATE_BOOLEAN)) {
-            return;
+            return $query;
         }
 
         return $query->whereHas('observation', function ($query) {
