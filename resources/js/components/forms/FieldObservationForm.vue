@@ -153,6 +153,84 @@
         </b-taginput>
       </b-field>
 
+      <template v-if="hasMicrophotographyType">
+        <b-field
+          :label="trans('labels.field_observations.microphotography_photos')"
+          :error="form.errors.has('microphotography_photos')"
+          :message="form.errors.has('microphotography_photos') ? form.errors.first('microphotography_photos') : (!form.microphotography_photos.length ? trans('labels.field_observations.microphotography_photo_required') : null)"
+        >
+          <div class="columns">
+            <div class="column is-one-third">
+              <nz-photo-upload
+                :image-url="getMicrophotographyPhotoAttribute(0, 'url')"
+                :image-path="getMicrophotographyPhotoAttribute(0, 'path')"
+                :image-license="getMicrophotographyPhotoAttribute(0, 'license')"
+                :licenses="imageLicenses"
+                :text="trans('labels.field_observations.upload')"
+                @uploaded="onMicrophotographyPhotoUploaded"
+                @removed="onMicrophotographyPhotoRemoved"
+                @cropped="onMicrophotographyPhotoCropped"
+                @license-changed="onMicrophotographyLicenseChanged(0, $event)"
+                :errors="form.errors"
+                ref="microphotographyUpload-1"
+              />
+            </div>
+
+            <div class="column is-one-third">
+              <nz-photo-upload
+                :image-url="getMicrophotographyPhotoAttribute(1, 'url')"
+                :image-path="getMicrophotographyPhotoAttribute(1, 'path')"
+                :image-license="getMicrophotographyPhotoAttribute(1, 'license')"
+                :licenses="imageLicenses"
+                :text="trans('labels.field_observations.upload')"
+                @uploaded="onMicrophotographyPhotoUploaded"
+                @removed="onMicrophotographyPhotoRemoved"
+                @cropped="onMicrophotographyPhotoCropped"
+                @license-changed="onMicrophotographyLicenseChanged(1, $event)"
+                :errors="form.errors"
+                ref="microphotographyUpload-2"
+              />
+            </div>
+
+            <div class="column is-one-third">
+              <nz-photo-upload
+                :image-url="getMicrophotographyPhotoAttribute(2, 'url')"
+                :image-path="getMicrophotographyPhotoAttribute(2, 'path')"
+                :image-license="getMicrophotographyPhotoAttribute(2, 'license')"
+                :licenses="imageLicenses"
+                :text="trans('labels.field_observations.upload')"
+                @uploaded="onMicrophotographyPhotoUploaded"
+                @removed="onMicrophotographyPhotoRemoved"
+                @cropped="onMicrophotographyPhotoCropped"
+                @license-changed="onMicrophotographyLicenseChanged(2, $event)"
+                :errors="form.errors"
+                ref="microphotographyUpload-3"
+              />
+            </div>
+          </div>
+        </b-field>
+      </template>
+
+      <template v-if="hasDnaType">
+        <b-field
+          :label="trans('labels.field_observations.dna_sequence')"
+          label-for="dna_sequence"
+          :error="form.errors.has('dna_sequence')"
+          :message="form.errors.has('dna_sequence') ? form.errors.first('dna_sequence') : null"
+        >
+          <b-input id="dna_sequence" type="textarea" v-model="form.dna_sequence" />
+        </b-field>
+
+        <b-field
+          :label="trans('labels.field_observations.dna_link')"
+          label-for="dna_link"
+          :error="form.errors.has('dna_link')"
+          :message="form.errors.has('dna_link') ? form.errors.first('dna_link') : null"
+        >
+          <b-input id="dna_link" v-model="form.dna_link" />
+        </b-field>
+      </template>
+
       <b-field
         v-if="usesAtlasCodes"
         :label="trans('labels.field_observations.atlas_code')"
@@ -419,6 +497,9 @@ export default {
           identified_by: null,
           dataset: null,
           atlas_code: null,
+          dna_sequence: null,
+          dna_link: null,
+          microphotography_photos: [],
         }
       }
     },
@@ -509,6 +590,24 @@ export default {
 
     usesAtlasCodes() {
       return this.form.taxon ? this.form.taxon.uses_atlas_codes : false;
+    },
+
+    microphotographyType() {
+      return _find(this.observationTypes, { slug: 'microphotography' })
+    },
+
+    dnaType() {
+      return _find(this.observationTypes, { slug: 'dna' })
+    },
+
+    hasMicrophotographyType() {
+      return !!(this.microphotographyType
+        && _includes(this.form.observation_types_ids, this.microphotographyType.id))
+    },
+
+    hasDnaType() {
+      return !!(this.dnaType
+        && _includes(this.form.observation_types_ids, this.dnaType.id))
     }
   },
 
@@ -527,6 +626,11 @@ export default {
 
       // If crop is not set on existing photos, we can't crop them.
       observation.photos.forEach(photo => {
+        photo.crop = null
+      })
+
+      // Same for microphotography photos.
+      ;(observation.microphotography_photos || []).forEach(photo => {
         photo.crop = null
       })
 
@@ -555,6 +659,14 @@ export default {
     clearPhotos() {
       [1, 2, 3].forEach(number => {
         this.$refs[`photoUpload-${number}`].clearPhoto()
+      })
+
+      [1, 2, 3].forEach(number => {
+        const photoUpload = this.$refs[`microphotographyUpload-${number}`]
+
+        if (photoUpload) {
+          photoUpload.clearPhoto()
+        }
       })
     },
 
@@ -823,6 +935,78 @@ export default {
       photo.license = license
 
       this.form.photos[photoIndex] = photo
+    },
+
+    /**
+     * Add uploaded microphotography photo to the form.
+     *
+     * @param {Object} image
+     */
+    onMicrophotographyPhotoUploaded(image) {
+      this.form.microphotography_photos.push({
+        path: image.path,
+        crop: image.crop,
+        license: image.license
+      })
+    },
+
+    /**
+     * Remove microphotography photo from form.
+     *
+     * @param {Object} image
+     */
+    onMicrophotographyPhotoRemoved(image) {
+      _remove(this.form.microphotography_photos, { path: image.path })
+    },
+
+    /**
+     * Add/remove cropping information for microphotography photo.
+     *
+     * @param {Object} croppedImage
+     */
+    onMicrophotographyPhotoCropped(croppedImage) {
+      const photoIndex = _findIndex(this.form.microphotography_photos, { path: croppedImage.path })
+
+      if (photoIndex >= 0) {
+        const photo = _cloneDeep(this.form.microphotography_photos[photoIndex])
+
+        photo.crop = croppedImage.crop
+
+        this.form.microphotography_photos.splice(photoIndex, 1, photo)
+      }
+    },
+
+    /**
+     * Change microphotography photo license.
+     *
+     * @param {Number} photoIndex
+     * @param {Number} license
+     */
+    onMicrophotographyLicenseChanged(photoIndex, license) {
+      const photo = _cloneDeep(this.form.microphotography_photos[photoIndex])
+
+      photo.license = license
+
+      this.form.microphotography_photos[photoIndex] = photo
+    },
+
+    /**
+     * Get microphotography photo attribute.
+     *
+     * @param  {Number} [photoIndex=0]
+     * @param  {String} [attribute='url']
+     * @return {String}
+     */
+    getMicrophotographyPhotoAttribute(photoIndex = 0, attribute = 'url') {
+      let value = _get(this.observation, `microphotography_photos.${photoIndex}.${attribute}`, '')
+
+      if (attribute === 'url' && value) {
+        const updated = dayjs(_get(this.observation, `microphotography_photos.${photoIndex}.updated_at`, null))
+
+        value += updated.isValid() ? `?v=${updated.unix()}` : ''
+      }
+
+      return value
     }
   }
 }

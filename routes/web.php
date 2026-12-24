@@ -63,6 +63,12 @@ Route::get('photos/{photo}/file', [PhotosController::class, 'file'])
 Route::get('photos/{photo}/public', [PhotosController::class, 'public'])
     ->middleware('signed')
     ->name('photos.public');
+Route::get('microphotography-photos/{photo}/file', [PhotosController::class, 'microphotographyFile'])
+    ->middleware('auth:web,api')
+    ->name('microphotography-photos.file');
+Route::get('microphotography-photos/{photo}/public', [PhotosController::class, 'microphotographyPublic'])
+    ->middleware('signed')
+    ->name('microphotography-photos.public');
 
 Route::group([
     'prefix' => LaravelLocalization::setLocale(),

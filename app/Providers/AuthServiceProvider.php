@@ -22,6 +22,7 @@ class AuthServiceProvider extends ServiceProvider
         \App\Taxon::class => \App\Policies\TaxonPolicy::class,
         \App\User::class => \App\Policies\UserPolicy::class,
         \App\ViewGroup::class => \App\Policies\ViewGroupPolicy::class,
+        \App\MicrophotographyPhoto::class => \App\Policies\MicrophotographyPhotoPolicy::class,
         \App\TimedCountObservation::class => \App\Policies\TimedCountObservationPolicy::class,
     ];
 

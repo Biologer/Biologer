@@ -140,6 +140,11 @@ return [
         'mgrs10k' => 'MGRS 10K',
         'atlas_code' => 'Атлас код',
 
+        'microphotography_photos' => 'Микрофотографије',
+        'microphotography_photo_required' => 'Потребна је бар једна микрофотографија када је изабран тип налаза микрофотографија.',
+        'dna_sequence' => 'ДНК Секвенца',
+        'dna_link' => 'ДНК Линк',
+
         'statuses' => [
             'approved' => 'Одобрено',
             'unidentifiable' => 'Немогућа идентификација',

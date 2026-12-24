@@ -76,12 +76,51 @@ class StoreFieldObservation extends FormRequest
             'observation_types_ids' => [
                 'nullable', 'array', Rule::in(ObservationType::pluck('id')),
             ],
+            'dna_sequence' => ['nullable', 'string'],
+            'dna_link' => ['nullable', 'url', 'max:255'],
+            'microphotography_photos' => [
+                'nullable',
+                'array',
+                'max:'.config('biologer.photos_per_observation'),
+                Rule::requiredIf($this->hasMicrophotographyType()),
+            ],
+            'microphotography_photos.*.path' => ['required_with:microphotography_photos', 'string'],
+            'microphotography_photos.*.crop' => ['nullable', 'array'],
+            'microphotography_photos.*.crop.x' => ['required_with:microphotography_photos.*.crop', 'integer'],
+            'microphotography_photos.*.crop.y' => ['required_with:microphotography_photos.*.crop', 'integer'],
+            'microphotography_photos.*.crop.width' => ['required_with:microphotography_photos.*.crop', 'integer'],
+            'microphotography_photos.*.crop.height' => ['required_with:microphotography_photos.*.crop', 'integer'],
+            'microphotography_photos.*.license' => ['nullable', Rule::in(ImageLicense::ids())],
             'observed_by_id' => ['nullable', Rule::exists('users', 'id')],
             'identified_by_id' => ['nullable', Rule::exists('users', 'id')],
             'dataset' => ['nullable', 'string', 'max:255'],
             'atlas_code' => ['nullable', 'integer', Rule::in(AtlasCode::CODES)],
             'timed_count_id' => ['nullable', 'integer', 'exists:timed_count_observations,id'],
             'transect_visit_id' => ['nullable', 'integer', 'exists:transect_visits,id'],
+        ];
+    }
+
+    /**
+     * Check if the microphotography observation type is selected.
+     *
+     * @return bool
+     */
+    protected function hasMicrophotographyType()
+    {
+        $typeId = optional(ObservationType::where('slug', 'microphotography')->first())->id;
+
+        return $typeId && in_array($typeId, (array) $this->input('observation_types_ids', []));
+    }
+
+    /**
+     * Get custom validation messages.
+     *
+     * @return array
+     */
+    public function messages()
+    {
+        return [
+            'microphotography_photos.required' => __('labels.field_observations.microphotography_photo_required'),
         ];
     }
 
@@ -96,6 +135,11 @@ class StoreFieldObservation extends FormRequest
             return tap($this->createObservation(), function ($fieldObservation) {
                 $fieldObservation->addPhotos(
                     collect($this->input('photos', [])),
+                    $this->user()->settings()->get('image_license')
+                );
+
+                $fieldObservation->addMicrophotographyPhotos(
+                    collect($this->input('microphotography_photos', [])),
                     $this->user()->settings()->get('image_license')
                 );
 
@@ -140,6 +184,8 @@ class StoreFieldObservation extends FormRequest
             'atlas_code' => $this->input('atlas_code'),
             'timed_count_id' => $this->input('timed_count_id'),
             'transect_visit_id' => $this->input('transect_visit_id'),
+            'dna_sequence' => $this->input('dna_sequence'),
+            'dna_link' => $this->input('dna_link'),
         ];
     }
 
