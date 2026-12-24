@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Stage;
 use App\Taxon;
 use App\User;
 use Laravel\Passport\Passport;
@@ -178,6 +179,70 @@ final class GetFieldObservationsTest extends TestCase
                 ['id' => $abiesAlbaObservation->id, 'taxon_id' => $abiesAlba->id],
                 ['id' => $cerambyxCerdoObservation->id, 'taxon_id' => $cerambyxCerdo->id],
                 ['id' => $cerambyxScopoliiObservation->id, 'taxon_id' => $cerambyxScopolii->id],
+            ],
+        ]);
+    }
+
+    #[Test]
+    public function authenticated_user_can_get_their_field_observations_filtered_by_life_stage_id(): void
+    {
+        Passport::actingAs($user = User::factory()->create());
+
+        $matchingStage = Stage::factory()->create();
+        $otherStage = Stage::factory()->create();
+
+        $matchingObservation = ObservationFactory::createFieldObservation([
+            'taxon_id' => Taxon::factory()->create(['name' => 'Cerambyx cerdo', 'rank' => 'species'])->id,
+            'created_by_id' => $user->id,
+            'stage_id' => $matchingStage->id,
+        ]);
+
+        ObservationFactory::createFieldObservation([
+            'taxon_id' => Taxon::factory()->create(['name' => 'Cerambyx scopolii', 'rank' => 'species'])->id,
+            'created_by_id' => $user->id,
+            'stage_id' => $otherStage->id,
+        ]);
+
+        $response = $this->get('/api/my/field-observations?stage='.$matchingStage->id);
+
+        $response->assertOk();
+        $response->assertJson([
+            'data' => [
+                ['id' => $matchingObservation->id],
+            ],
+        ]);
+    }
+
+    #[Test]
+    public function authenticated_user_can_get_their_field_observations_filtered_by_life_stage_name(): void
+    {
+        Passport::actingAs($user = User::factory()->create());
+
+        $faker = \Faker\Factory::create();
+        $stageName = $faker->unique()->word();
+        $otherStageName = $faker->unique()->word();
+
+        $matchingStage = Stage::factory()->create(['name' => $stageName]);
+        $otherStage = Stage::factory()->create(['name' => $otherStageName]);
+
+        $matchingObservation = ObservationFactory::createFieldObservation([
+            'taxon_id' => Taxon::factory()->create(['name' => 'Cerambyx cerdo', 'rank' => 'species'])->id,
+            'created_by_id' => $user->id,
+            'stage_id' => $matchingStage->id,
+        ]);
+
+        ObservationFactory::createFieldObservation([
+            'taxon_id' => Taxon::factory()->create(['name' => 'Cerambyx scopolii', 'rank' => 'species'])->id,
+            'created_by_id' => $user->id,
+            'stage_id' => $otherStage->id,
+        ]);
+
+        $response = $this->get('/api/my/field-observations?stage='.$stageName);
+
+        $response->assertOk();
+        $response->assertJson([
+            'data' => [
+                ['id' => $matchingObservation->id],
             ],
         ]);
     }

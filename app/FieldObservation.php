@@ -62,6 +62,7 @@ class FieldObservation extends Model implements FlatArrayable
             'month' => \App\Filters\FieldObservation\ObservationAttribute::class,
             'day' => \App\Filters\FieldObservation\ObservationAttribute::class,
             'status' => \App\Filters\FieldObservation\Status::class,
+            'stage' => \App\Filters\FieldObservation\Stage::class,
             'photos' => \App\Filters\FieldObservation\Photos::class,
             'observer' => \App\Filters\FieldObservation\ObservationAttributeLike::class,
             'sort_by' => \App\Filters\SortBy::class,

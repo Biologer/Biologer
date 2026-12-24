@@ -140,11 +140,11 @@
             <b-input v-model="newFilter.project" expanded />
           </b-field>
 
-          <b-field :label="trans('labels.id')" class="column is-one-third">
+          <b-field :label="trans('labels.id')" class="column is-one-quarter">
             <b-input v-model="newFilter.id" expanded />
           </b-field>
 
-          <b-field :label="trans('labels.field_observations.status')" class="column is-one-third" v-if="showStatus">
+          <b-field :label="trans('labels.field_observations.status')" class="column is-one-quarter" v-if="showStatus">
             <b-select v-model="newFilter.status" expanded>
               <option :value="null"></option>
               <option
@@ -156,11 +156,23 @@
             </b-select>
           </b-field>
 
-          <b-field :label="trans('labels.field_observations.photos')" class="column is-one-third">
+          <b-field :label="trans('labels.field_observations.photos')" class="column is-one-quarter">
             <b-select v-model="newFilter.photos" expanded>
               <option :value="null"></option>
               <option value="yes">{{ trans('Yes') }}</option>
               <option value="no">{{ trans('No') }}</option>
+            </b-select>
+          </b-field>
+
+          <b-field :label="trans('labels.field_observations.life_stage')" class="column is-one-quarter">
+            <b-select v-model="newFilter.stage" expanded>
+              <option :value="null"></option>
+              <option
+                v-for="stage in stages"
+                :value="stage.id"
+                :key="stage.id"
+                v-text="trans(`stages.${stage.name}`)">
+              </option>
             </b-select>
           </b-field>
         </div>
@@ -415,6 +427,10 @@ export default {
       showStatus: Boolean,
       showActivityLog: Boolean,
       showObserver: Boolean,
+      stages: {
+        type: Array,
+        default: () => []
+      },
       exportUrl: String,
       exportColumns: {
         type: Array,
@@ -807,6 +823,7 @@ export default {
     filterDefaults() {
       return {
         status: null,
+        stage: null,
         taxon: null,
         taxonId: null,
         year: null,

@@ -122,6 +122,7 @@ return [
         'found_on_tooltip' => 'You can fill this field if the species is observed on a host (i.e. latin name of the caterpillar host plant), dung (i.e. goat dung for scarabs), carrion (for carrion beetles), etc.',
         'sex' => 'Sex',
         'stage' => 'Stage',
+        'life_stage' => 'Life Stage',
         'time' => 'Time',
         'observer' => 'Observer',
         'identifier' => 'Identifier',

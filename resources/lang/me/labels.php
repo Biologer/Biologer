@@ -122,6 +122,7 @@ return [
         'found_on_tooltip' => 'Možete popuniti ovo polje ako je vrsta nađena na domaćinu (npr. latinski naziv biljke hraniteljke gusenice), izmet (npr. izmet koze za skarabeje), strvina (za tvrdokrilce strvinare), supstrat, itd.',
         'sex' => 'Pol',
         'stage' => 'Stadijum',
+        'life_stage' => 'Životni stadijum',
         'time' => 'Vrijeme',
         'observer' => 'Uočio',
         'identifier' => 'Identifikovao',
