@@ -109,8 +109,24 @@
             <b-input v-model="newFilter.project" expanded />
           </b-field>
 
-          <b-field :label="trans('labels.id')" class="column is-one-third">
+          <b-field :label="trans('labels.id')" class="column is-one-quarter">
             <b-input v-model="newFilter.id" expanded />
+          </b-field>
+
+          <b-field :label="trans('labels.literature_observations.life_stage')" class="column is-one-quarter">
+            <b-select v-model="newFilter.stage" expanded>
+              <option :value="null"></option>
+              <option
+                v-for="stage in stages"
+                :value="stage.id"
+                :key="stage.id"
+                v-text="trans(`stages.${stage.name}`)">
+              </option>
+            </b-select>
+          </b-field>
+
+          <b-field :label="trans('labels.literature_observations.mgrs10k')" class="column is-one-quarter">
+            <b-input v-model="newFilter.mgrs10k" expanded />
           </b-field>
 
           <nz-publication-autocomplete
@@ -330,6 +346,10 @@ export default {
       default: 'Nothing here.'
     },
     showActivityLog: Boolean,
+    stages: {
+      type: Array,
+      default: () => []
+    },
     exportUrl: String,
     exportColumns: {
       type: Array,
@@ -532,7 +552,9 @@ export default {
         selected_publication: null,
         publication_id: null,
         publication_citation: null,
-        id: null
+        id: null,
+        stage: null,
+        mgrs10k: null
       }
     },
 

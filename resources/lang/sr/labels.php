@@ -268,6 +268,7 @@ return [
         'maximum_elevation' => 'Максимална надморска висина',
         'maximum_elevation_m' => 'Максимална надморска висина (m)',
         'stage' => 'Стадијум',
+        'life_stage' => 'Животни стадијум',
         'choose_a_stage' => 'Одаберите стадијум',
         'sex' => 'Пол',
         'choose_a_value' => 'Одаберите вредност',

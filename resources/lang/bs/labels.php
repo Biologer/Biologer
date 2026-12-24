@@ -268,6 +268,7 @@ return [
         'maximum_elevation' => 'Maksimalna nadmorska visina',
         'maximum_elevation_m' => 'Maksimalna nadmorska visina (m)',
         'stage' => 'Stadij',
+        'life_stage' => 'Životni stadij',
         'choose_a_stage' => 'Odaberite stadij',
         'sex' => 'Pol',
         'choose_a_value' => 'Odaberite vrijednost',

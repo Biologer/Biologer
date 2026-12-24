@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filters\FieldObservation;
+namespace App\Filters;
 
 class Stage
 {

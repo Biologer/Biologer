@@ -268,6 +268,7 @@ return [
         'maximum_elevation' => 'Maximum Elevation',
         'maximum_elevation_m' => 'Maximum Elevation (m)',
         'stage' => 'Stage',
+        'life_stage' => 'Life Stage',
         'choose_a_stage' => 'Choose a stage',
         'sex' => 'Sex',
         'choose_a_value' => 'Choose a value',
