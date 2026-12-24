@@ -140,11 +140,11 @@
             <b-input v-model="newFilter.project" expanded />
           </b-field>
 
-          <b-field :label="trans('labels.id')" class="column is-one-quarter">
+          <b-field :label="trans('labels.id')" class="column is-one-fifth">
             <b-input v-model="newFilter.id" expanded />
           </b-field>
 
-          <b-field :label="trans('labels.field_observations.status')" class="column is-one-quarter" v-if="showStatus">
+          <b-field :label="trans('labels.field_observations.status')" class="column is-one-fifth" v-if="showStatus">
             <b-select v-model="newFilter.status" expanded>
               <option :value="null"></option>
               <option
@@ -156,7 +156,7 @@
             </b-select>
           </b-field>
 
-          <b-field :label="trans('labels.field_observations.photos')" class="column is-one-quarter">
+          <b-field :label="trans('labels.field_observations.photos')" class="column is-one-fifth">
             <b-select v-model="newFilter.photos" expanded>
               <option :value="null"></option>
               <option value="yes">{{ trans('Yes') }}</option>
@@ -164,7 +164,7 @@
             </b-select>
           </b-field>
 
-          <b-field :label="trans('labels.field_observations.life_stage')" class="column is-one-quarter">
+          <b-field :label="trans('labels.field_observations.life_stage')" class="column is-one-fifth">
             <b-select v-model="newFilter.stage" expanded>
               <option :value="null"></option>
               <option
@@ -174,6 +174,10 @@
                 v-text="trans(`stages.${stage.name}`)">
               </option>
             </b-select>
+          </b-field>
+
+          <b-field :label="trans('labels.field_observations.mgrs10k')" class="column is-one-fifth">
+            <b-input v-model="newFilter.mgrs10k" expanded />
           </b-field>
         </div>
 
@@ -834,7 +838,8 @@ export default {
         includeChildTaxa: false,
         selectedTaxon: null,
         project: null,
-        id: null
+        id: null,
+        mgrs10k: null
       }
     },
 

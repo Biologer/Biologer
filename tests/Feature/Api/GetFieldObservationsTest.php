@@ -246,4 +246,31 @@ final class GetFieldObservationsTest extends TestCase
             ],
         ]);
     }
+
+    #[Test]
+    public function authenticated_user_can_get_their_field_observations_filtered_by_mgrs10k(): void
+    {
+        Passport::actingAs($user = User::factory()->create());
+
+        $matchingObservation = ObservationFactory::createFieldObservation([
+            'taxon_id' => Taxon::factory()->create(['name' => 'Cerambyx cerdo', 'rank' => 'species'])->id,
+            'created_by_id' => $user->id,
+            'mgrs10k' => '34TFT1234',
+        ]);
+
+        ObservationFactory::createFieldObservation([
+            'taxon_id' => Taxon::factory()->create(['name' => 'Cerambyx scopolii', 'rank' => 'species'])->id,
+            'created_by_id' => $user->id,
+            'mgrs10k' => '33TWT5678',
+        ]);
+
+        $response = $this->get('/api/my/field-observations?mgrs10k=TFT123');
+
+        $response->assertOk();
+        $response->assertJson([
+            'data' => [
+                ['id' => $matchingObservation->id],
+            ],
+        ]);
+    }
 }
