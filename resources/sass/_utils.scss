@@ -300,7 +300,10 @@ $primary-lightest: #FBFFFD;
 }
 
 .bg-light {
-    background-color: var(--bulma-light);
+    // Theme-aware page surface: #f3f4f6 in light mode (identical to the old
+    // --bulma-light mapping), dark in dark mode. --bulma-light is a palette
+    // color that Bulma's dark theme deliberately keeps fixed.
+    background-color: var(--bulma-background);
 }
 
 .is-clickable {

@@ -1,0 +1,45 @@
+@use "bulma/sass/utilities/css-variables" as cv;
+
+// ---------------------------------------------------------------------------
+// Dark-theme surface fixes
+//
+// Bulma's dark theme deliberately keeps *palette* colors (light, white-bis,
+// info-light, ...) fixed — they are brand-ish colors, not surfaces. This app
+// uses several of the corresponding helper classes as surfaces (dashboard
+// body, footer, stats table rows, citation boxes), which would otherwise stay
+// light-gray on top of a dark page. Map them onto theme-aware surface
+// variables while the dark theme is active.
+//
+// Both activation paths are covered:
+//   1. the OS/system preference — guarded with :not([data-theme]) so an
+//      explicit theme choice (e.g. a future user preference) always wins;
+//   2. the explicit [data-theme="dark"] / .theme-dark attributes.
+// ---------------------------------------------------------------------------
+
+@mixin dark-surface-overrides {
+    .has-background-light {
+        background-color: var(--bulma-background) !important;
+    }
+
+    .has-background-white-bis {
+        // Light mode: 98% — identical to white-bis. Dark: a hair lighter than
+        // scheme-main, preserving the subtle-tint relationship.
+        background-color: var(--bulma-scheme-main-bis) !important;
+    }
+
+    .has-background-info-light {
+        // Bulma has no dark "-light" shade; use a subtle dark tint of the
+        // info hue instead.
+        background-color: hsl(var(--bulma-info-h), var(--bulma-info-s), 16%) !important;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        @include dark-surface-overrides;
+    }
+}
+
+@include cv.bulma-theme($name: "dark") {
+    @include dark-surface-overrides;
+}

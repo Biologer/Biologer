@@ -11,6 +11,10 @@
 // ---------------------------------------------------------------------------
 @use "bulma/sass/utilities/derived-variables" as dv with (
     $primary: #529028,
+    // Biologer brand green for links instead of Bulma's default blue
+    // (#4258ff). Bulma derives the full link palette from this, including
+    // accessible on-scheme lightness for both the light and dark themes.
+    $link: #529028,
     $custom-colors: ("secondary": (#ff7f2a, #ffffff)),
     // Keep the Bulma 0.9-era font stack (Bulma 1 defaults prefer Inter/SF Pro).
     // Note: list values inside a @use configuration must be parenthesized.
@@ -74,6 +78,7 @@
 @use "typography";
 @use "input";
 @use "color";
+@use "theme";
 @use "utils";
 
 // Legacy CSS libraries (plain @import must follow all @use rules)
