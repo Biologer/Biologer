@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers\Preferences;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class TokenPreferencesController
 {
     /**
-     * Display user's license preferences.
+     * Display the user's token preferences.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\View\View
      */
-    public function index(Request $request)
+    public function index(Request $request): View
     {
 
         return view('preferences.token', [
@@ -24,20 +26,20 @@ class TokenPreferencesController
                     'id' => $t->id,
                     'name' => $t->name,
                     'revoked' => (bool) $t->revoked,
-                    'expires_at' => optional($t->expires_at)->toIso8601String(),
-                    'created_at' => optional($t->created_at)->toIso8601String(),
+                    'expires_at' => $t->expires_at?->toIso8601String(),
+                    'created_at' => $t->created_at?->toIso8601String(),
                 ]),
         ]);
     }
 
 
     /**
-     * Show page to edit user.
+     * Generate a new access token for the user.
      *
      * @param  \App\User  $user
      * @return \Illuminate\Http\JsonResponse
      */
-    public function generate(Request $request)
+    public function generate(Request $request): JsonResponse
     {
         $user = $request->user();
 
@@ -50,7 +52,7 @@ class TokenPreferencesController
             ->where('revoked', false)
             ->whereNotNull('name')
             ->where('expires_at', '>', now())
-            ->first();
+            ->exists();
 
         if ($existingToken) {
             return response()->json([
@@ -68,12 +70,12 @@ class TokenPreferencesController
     }
 
     /**
-     * Show page to edit user.
+     * Revoke a user's token.
      *
      * @param  \App\User  $user
      * @return \Illuminate\Http\JsonResponse
      */
-    public function revoke(Request $request)
+    public function revoke(Request $request): JsonResponse
     {
         $user = $request->user();
 
@@ -81,7 +83,10 @@ class TokenPreferencesController
             'token_id' => 'required|string|max:100',
         ]);
 
-        $token = $user->tokens()->where('id', $request->input('token_id'))->first();
+        $token = $user->tokens()
+            ->whereNotNull('name')
+            ->where('id', $request->input('token_id'))
+            ->first();
 
         if ($token && ! $token->revoked) {
             $token->revoke();
