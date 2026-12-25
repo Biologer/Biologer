@@ -2,6 +2,17 @@ $badge-border-size: .1rem !default
 $badge-border-radius: 1rem !default
 $size-extra-small: .5rem !default
 
+// Bulma 0.9-era control sizes. Bulma 1 exposes the same values as the
+// --bulma-size-* CSS variables, but Sass values are needed for calc().
+$size-small: .75rem
+$size-normal: 1rem
+$size-medium: 1.25rem
+$size-large: 1.5rem
+
+// All badge color variants map 1:1 onto Bulma color palettes (including the
+// custom "secondary"), whose invert colors are registered as CSS variables.
+$badge-colors: primary, link, info, success, warning, danger, light, dark, secondary, text
+
 =badge-size($size)
   $badgeSize: $size
   $leftPosition: calc(100% - ( #{$badgeSize} / 2 ))
@@ -30,19 +41,18 @@ $size-extra-small: .5rem !default
 .badge
   position: relative
   white-space: nowrap
-  position: relative
   &[data-badge]::after
     position: absolute
     left: 100%
     margin: 0
-    background: $primary
+    background: var(--bulma-primary)
     background-clip: padding-box
     border-radius: $badge-border-radius
-    box-shadow: 0 0 0 $badge-border-size $white
-    color: $white
+    box-shadow: 0 0 0 $badge-border-size var(--bulma-scheme-main)
+    color: var(--bulma-primary-invert)
     content: attr(data-badge)
     display: inline-block
-  &:not([data-badge=""])::after
+  &:not([data-badge=""])
     padding: .3rem .5rem
     text-align: center
     white-space: nowrap
@@ -50,29 +60,25 @@ $size-extra-small: .5rem !default
     display: inline-block
     vertical-align: inherit
 
-  @each $name, $pair in $colors
-    $color: nth($pair, 1)
-    $color-invert: nth($pair, 2)
+  @each $name in $badge-colors
     &.is-badge-#{$name}
       &[data-badge]::after, &:not([data-badge])::after
-        background: $color
-        color: $color-invert
+        background: var(--bulma-#{$name})
+        color: var(--bulma-#{$name}-invert)
 
   &.is-badge-outlined
     &[data-badge]::after
-      background-color: $white
+      background-color: var(--bulma-scheme-main)
       box-shadow: none
-      border: $badge-border-size solid $primary
-      color: $primary
-    @each $name, $pair in $colors
-      $color: nth($pair, 1)
-      $color-invert: nth($pair, 2)
+      border: $badge-border-size solid var(--bulma-primary)
+      color: var(--bulma-primary)
+    @each $name in $badge-colors
       &.is-badge-#{$name}
         &[data-badge]::after
-          background: $white
+          background: var(--bulma-scheme-main)
           box-shadow: none
-          border: $badge-border-size solid $color
-          color: $color
+          border: $badge-border-size solid var(--bulma-#{$name})
+          color: var(--bulma-#{$name})
 
   +badge-size($size-normal)
   &.is-badge-extra-small

@@ -1,3 +1,5 @@
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/mixins" as m;
 .btn-remove {
     display: none;
 }
@@ -15,8 +17,8 @@
     display: none;
     align-items: center;
     justify-content: center;
-    background-color: rgba($grey-dark, 0.3);
-    color: rgba($white, .7);
+    background-color: rgba(iv.$grey-dark, 0.3);
+    color: rgba(iv.$white, .7);
 }
 
 .has-magnifier:hover {
@@ -28,7 +30,7 @@
 }
 
 .delete.is-danger {
-    background-color: $danger;
+    background-color: var(--bulma-danger);
 }
 
 body {
@@ -53,7 +55,7 @@ ul.is-done li:before {
     font-family: FontAwesome;
     display: inline-block;
     margin-right: .75rem;
-    color: $primary;
+    color: var(--bulma-primary);
 }
 
 ul.is-not-done li:before {
@@ -61,12 +63,12 @@ ul.is-not-done li:before {
     font-family: FontAwesome;
     display: inline-block;
     margin-right: .75rem;
-    color: $warning;
+    color: var(--bulma-warning);
 }
 
 .field.is-required .label:after {
     content: '*';
-    color: $danger;
+    color: var(--bulma-danger);
 }
 
 [v-cloak] {
@@ -80,11 +82,11 @@ ul.is-not-done li:before {
 }
 
 .label .is-dashed {
-    border-bottom: 1px dashed $grey-light;
+    border-bottom: 1px dashed var(--bulma-border);
     cursor: default;
 }
 
-@include until-widescreen {
+@include m.until-widescreen {
     .container {
         .navbar & {
             padding-left: 0;
@@ -96,7 +98,7 @@ ul.is-not-done li:before {
 .secondary-navbar {
     position: relative;
     overflow-x: auto;
-    min-height: $navbar-height;
+    min-height: var(--bulma-navbar-height);
     display: flex;
     align-items: center;
 
@@ -119,7 +121,7 @@ ul.is-not-done li:before {
     }
 }
 
-@include until-widescreen {
+@include m.until-widescreen {
     .secondary-navbar {
         .container {
             padding: 1rem 1rem;
@@ -142,7 +144,7 @@ ul.is-not-done li:before {
     }
 }
 
-@include tablet-only {
+@include m.tablet-only {
     .button.has-text-hidden-tablet-only {
         .icon:first-child {
             margin-right: 0;
@@ -171,7 +173,7 @@ ul.is-not-done li:before {
 
 .has-icon-success {
     .icon {
-        color: $success !important;
+        color: var(--bulma-success) !important;
     }
 }
 

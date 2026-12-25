@@ -1,5 +1,6 @@
-$image-modal-nav-background: rgba($white, 0.7) !default;
-$image-modal-nav-color: $text !default;
+@use "bulma/sass/utilities/initial-variables" as iv;
+$image-modal-nav-background: rgba(iv.$white, 0.7) !default;
+$image-modal-nav-color: iv.$grey-dark !default;
 
 .image-modal {
     display: flex;

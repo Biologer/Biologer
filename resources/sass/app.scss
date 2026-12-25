@@ -1,25 +1,82 @@
-// Font Awesome
+@charset "utf-8";
+
+// ---------------------------------------------------------------------------
+// Brand customization (Bulma 1 module configuration)
+//
+// Configuring derived-variables at the Sass level (instead of overriding CSS
+// variables afterwards) makes every derived palette — the 20 shades, invert
+// and on-scheme colors — compute from the Biologer brand colors.
+// "secondary" is registered via $custom-colors, so Bulma generates a full
+// palette for it automatically (including all .is-secondary modifiers).
+// ---------------------------------------------------------------------------
+@use "bulma/sass/utilities/derived-variables" as dv with (
+    $primary: #529028,
+    $custom-colors: ("secondary": (#ff7f2a, #ffffff)),
+    // Keep the Bulma 0.9-era font stack (Bulma 1 defaults prefer Inter/SF Pro).
+    // Note: list values inside a @use configuration must be parenthesized.
+    $family-primary: (BlinkMacSystemFont, -apple-system, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
+        "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", "Helvetica", "Arial", sans-serif),
+    $family-secondary: (BlinkMacSystemFont, -apple-system, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
+        "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", "Helvetica", "Arial", sans-serif)
+);
+
+// Keep Biologer's compact modal-card header (Bulma 1 default is 2rem).
+// Aliased to avoid a namespace clash with Buefy's modal component below.
+@use "bulma/sass/components/modal" as bulma-modal with (
+    $modal-card-head-padding: 10px
+);
+
+// Bulma 1 (utilities, base, elements, form, components, grid, layout, helpers
+// and the light/dark themes — dark mode applies automatically via
+// prefers-color-scheme and can be forced with [data-theme] / .theme-dark)
+@use "bulma/sass";
+
+// Buefy 3 — only the components this app actually uses
+@use "buefy/src/scss/utils/all";
+@use "buefy/src/scss/components/autocomplete";
+@use "buefy/src/scss/components/checkbox";
+@use "buefy/src/scss/components/collapse";
+@use "buefy/src/scss/components/datepicker";
+@use "buefy/src/scss/components/dialog";
+@use "buefy/src/scss/components/dropdown";
+@use "buefy/src/scss/components/form";
+@use "buefy/src/scss/components/icon";
+@use "buefy/src/scss/components/image";
+@use "buefy/src/scss/components/loading";
+@use "buefy/src/scss/components/menu";
+@use "buefy/src/scss/components/message";
+@use "buefy/src/scss/components/modal";
+@use "buefy/src/scss/components/navbar";
+@use "buefy/src/scss/components/notices";
+@use "buefy/src/scss/components/radio";
+@use "buefy/src/scss/components/select";
+@use "buefy/src/scss/components/switch";
+@use "buefy/src/scss/components/table";
+@use "buefy/src/scss/components/tabs";
+@use "buefy/src/scss/components/tag";
+@use "buefy/src/scss/components/taginput";
+@use "buefy/src/scss/components/timepicker";
+// Aliased to avoid a namespace clash with the custom _tooltip.scss partial below
+@use "buefy/src/scss/components/tooltip" as buefy-tooltip;
+@use "buefy/src/scss/components/upload";
+
+// Biologer custom styles
+@use "tooltip";
+@use "badge";
+@use "sidebar";
+@use "divider";
+@use "image-modal";
+@use "activity-log";
+@use "maps";
+@use "slider";
+@use "specifics";
+@use "components";
+@use "typography";
+@use "input";
+@use "color";
+@use "utils";
+
+// Legacy CSS libraries (plain @import must follow all @use rules)
 @import "~font-awesome/scss/font-awesome";
-
-// Bulma
-@import "bulma";
-// Buefy
-@import "buefy";
 @import "~trix/dist/trix";
-
-@import "tooltip";
-@import "badge";
-@import "sidebar";
-@import "divider";
-@import "image-modal";
-@import "activity-log";
 @import "~croppr/dist/croppr";
-@import "maps";
-@import "slider";
-
-@import "specifics";
-@import "components";
-@import "typography";
-@import "input";
-@import "color";
-@import "utils";

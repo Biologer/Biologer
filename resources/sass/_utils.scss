@@ -1,3 +1,7 @@
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/mixins" as m;
+
+$primary-lightest: #FBFFFD;
 .h-screen {
     height: 100vh;
 }
@@ -83,7 +87,7 @@
     flex-direction: column;
 }
 
-@include tablet() {
+@include m.tablet {
     .tablet\:flex-row {
         flex-direction: row;
     }
@@ -110,23 +114,23 @@
 }
 
 .border-t-4 {
-    border-top: 4px solid $grey-lighter;
+    border-top: 4px solid var(--bulma-border);
 }
 
 .border-l-4 {
-    border-left: 4px solid $grey-lighter;
+    border-left: 4px solid var(--bulma-border);
 }
 
 .border-b {
-    border-bottom: 1px solid $grey-lighter;
+    border-bottom: 1px solid var(--bulma-border);
 }
 
 .border-white-ter {
-    border-color: $white-ter;
+    border-color: var(--bulma-border-weak);
 }
 
 .border-primary {
-    border-color: $primary;
+    border-color: var(--bulma-primary);
 }
 
 .m-1 {
@@ -147,7 +151,7 @@
     margin-right: .5em;
 }
 
-@include tablet() {
+@include m.tablet {
     .tablet\:mx-2 {
         margin-left: .5em;
         margin-right: .5em;
@@ -255,14 +259,14 @@
     padding-bottom: 2rem;
 }
 
-@include tablet() {
+@include m.tablet {
     .tablet\:px-4 {
         padding-left: 1rem;
         padding-right: 1rem;
     }
 }
 
-@include desktop() {
+@include m.desktop {
     .desktop\:px-4 {
         padding-left: 1rem;
         padding-right: 1rem;
@@ -288,15 +292,15 @@
 }
 
 .bg-white {
-    background-color: $white;
+    background-color: var(--bulma-scheme-main);
 }
 
 .text-white {
-    color: $white;
+    color: #fff;
 }
 
 .bg-light {
-    background-color: $light;
+    background-color: var(--bulma-light);
 }
 
 .is-clickable {
@@ -308,14 +312,14 @@
     box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.10);
 }
 
-@include until($widescreen) {
+@include m.until(iv.$widescreen) {
     .is-touch-full {
         width: 100%;
     }
 }
 
 .hover\:shadow-link:hover {
-    box-shadow: 0 2px 3px rgba($link, 0.4), 0 0 0 1px rgba($link, 0.5);
+    box-shadow: 0 2px 3px rgba(var(--bulma-link-r), var(--bulma-link-g), var(--bulma-link-b), 0.4), 0 0 0 1px rgba(var(--bulma-link-r), var(--bulma-link-g), var(--bulma-link-b), 0.5);
 }
 
 .rounded {
@@ -325,4 +329,14 @@
 .rounded-t {
     border-top-left-radius: .25rem;
     border-top-right-radius: .25rem;
+}
+
+// Preserved from Bulma 0.9 (.heading was removed in Bulma 1's elements/other)
+// Still used by the contributor dashboard stats labels.
+.heading {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+    text-transform: uppercase;
 }

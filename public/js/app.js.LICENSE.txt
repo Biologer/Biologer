@@ -1,4 +1,4 @@
-/*! Axios v1.23.0 Copyright (c) 2026 Matt Zabriskie and contributors */
+/*! Axios v1.21.1 Copyright (c) 2026 Matt Zabriskie and contributors */
 
 /**
 * @vue/runtime-core v3.5.48

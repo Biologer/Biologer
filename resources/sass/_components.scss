@@ -1,3 +1,4 @@
+@use "bulma/sass/utilities/mixins" as m;
 .photo-upload {
     width: 128px;
     height: 128px;
@@ -8,7 +9,7 @@
     -moz-appearance: none;
     -webkit-appearance: none;
     background-color: rgba(10, 10, 10, 0.2);
-    border: 1px solid $white;
+    border: 1px solid #fff;
     border-radius: 290486px;
     cursor: pointer;
     display: inline-block;
@@ -31,7 +32,7 @@
     min-height: 32px;
     min-width: 32px;
     width: 32px;
-    color: $white;
+    color: #fff;
 
     .icon {
         position: absolute;
@@ -52,7 +53,7 @@
     }
 }
 
-@include tablet() {
+@include m.tablet {
     .pagination {
         &.is-species {
             .pagination-title, .pagination-search {
@@ -85,7 +86,7 @@
     }
 };
 
-@include mobile() {
+@include m.mobile {
     .pagination {
         &.is-species {
             .pagination-title, .pagination-search {
@@ -123,8 +124,8 @@
     right: 0;
     left: 0;
     bottom: 0;
-    background-color: $white;
-    box-shadow: 0 -2px 3px rgba($black, 0.1);
+    background-color: #fff;
+    box-shadow: 0 -2px 3px rgba(0, 0, 0, 0.1);
     padding: .75rem 1.5rem;
 }
 
@@ -133,7 +134,7 @@
     align-items: center;
 }
 
-@include mobile() {
+@include m.mobile {
     .cookie-consent__message, .cookie-consent__agree {
         justify-content: center;
     }
@@ -169,7 +170,7 @@
 }
 
 .view-group-card__content {
-    background-color: $white;
+    background-color: #fff;
     border-top-right-radius: .25rem;
     border-bottom-right-radius: .25rem;
     padding: 1rem;
@@ -178,5 +179,5 @@
     justify-content: center;
     align-items: center;
     line-height: 1.5;
-    color: $black;
+    color: var(--bulma-text-strong);
 }
