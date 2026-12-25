@@ -6,9 +6,40 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Passport\Passport;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
+        $legacyColumns = [
+            'user_id',
+            'redirect',
+            'personal_access_client',
+            'password_client',
+        ];
+
+        $newColumns = [
+            'owner_id',
+            'owner_type',
+            'redirect_uris',
+            'grant_types',
+        ];
+
+        foreach ($legacyColumns as $column) {
+            if (! Schema::hasColumn('oauth_clients', $column)) {
+                throw new RuntimeException(
+                    "Missing expected oauth_clients column: {$column}"
+                );
+            }
+        }
+
+        foreach ($newColumns as $column) {
+            if (Schema::hasColumn('oauth_clients', $column)) {
+                throw new RuntimeException(
+                    "Unexpected existing oauth_clients column: {$column}"
+                );
+            }
+        }
+
         Schema::table('oauth_clients', function (Blueprint $table) {
             $table->nullableMorphs('owner', after: 'user_id');
 
@@ -21,16 +52,15 @@ return new class extends Migration {
         });
 
         foreach (Passport::client()->cursor() as $client) {
+            $provider = $client->provider
+                ?: config('auth.guards.api.provider');
+
             Model::withoutTimestamps(
                 fn () => $client->forceFill([
                     'owner_id' => $client->user_id,
 
                     'owner_type' => $client->user_id
-                        ? config(
-                            'auth.providers.'
-                            .($client->provider ?: config('auth.guards.api.provider'))
-                            .'.model'
-                        )
+                        ? config("auth.providers.{$provider}.model")
                         : null,
 
                     'redirect_uris' => $client->redirect_uris,
@@ -56,7 +86,12 @@ return new class extends Migration {
     public function down(): void
     {
         throw new LogicException(
-            'Passport 13 migration requires restoring a database backup.'
+            'Restore the pre-upgrade backup to revert Passport 13.'
         );
+    }
+
+    public function getConnection(): ?string
+    {
+        return $this->connection ?? config('passport.connection');
     }
 };
