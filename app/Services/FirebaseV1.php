@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Google\Auth\Credentials\ServiceAccountCredentials;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class FirebaseV1
 {
@@ -71,6 +72,14 @@ class FirebaseV1
             ->post($url, $payload);
 
         if ($res->failed()) {
+            // Log to see lost pushes on the server-side.
+            Log::warning('FCM send failed', [
+                'topic' => $topic,
+                'type' => $eventType,
+                'status' => $res->status(),
+                'body' => $res->body(),
+            ]);
+
             return false;
         }
 
