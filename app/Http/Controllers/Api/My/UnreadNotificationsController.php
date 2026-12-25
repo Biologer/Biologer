@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\My;
 use App\Filters\UpdatedAfter;
 use App\Http\Resources\NotificationResource;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class UnreadNotificationsController
 {
@@ -21,6 +22,13 @@ class UnreadNotificationsController
             ->orderByDesc('created_at')
             ->paginate($perPage, ['*'], 'page', $page);
 
-        return NotificationResource::collection($notifications);
+        // Send the timestamp of the last notification to the clients
+        $maxUpdatedAt = null;
+        if ($page === 1 && $notifications->isNotEmpty()) {
+            $maxUpdatedAt = Carbon::parse($notifications->first()->created_at)->getTimestamp();
+        }
+
+        return NotificationResource::collection($notifications)
+            ->additional(['max_updated_at' => $maxUpdatedAt]);
     }
 }
