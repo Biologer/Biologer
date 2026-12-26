@@ -4,16 +4,8 @@
 // Dark-theme surface fixes
 //
 // Bulma's dark theme deliberately keeps *palette* colors (light, white-bis,
-// info-light, ...) fixed — they are brand-ish colors, not surfaces. This app
-// uses several of the corresponding helper classes as surfaces (dashboard
-// body, footer, stats table rows, citation boxes), which would otherwise stay
-// light-gray on top of a dark page. Map them onto theme-aware surface
-// variables while the dark theme is active.
-//
-// Both activation paths are covered:
-//   1. the OS/system preference — guarded with :not([data-theme]) so an
-//      explicit theme choice (e.g. a future user preference) always wins;
-//   2. the explicit [data-theme="dark"] / .theme-dark attributes.
+// info-light, ...) fixed, but Biologer uses several of the corresponding
+// helper classes as surfaces, so they must be redefined manually here.
 // ---------------------------------------------------------------------------
 
 @mixin dark-surface-overrides {
@@ -39,12 +31,9 @@
         background-color: hsl(var(--bulma-primary-h), var(--bulma-primary-s), 16%) !important;
     }
 
-    // Issue 2: Reduce shadow intensity in dark theme
-    // Bulma's dark theme registers shadow as white (register-hsl("shadow", white)),
-    // creating a "glow" effect that's too prominent on dark backgrounds.
-    // Override with a darker, more subtle shadow using the scheme hue.
+    // Reduce shadow intensity in dark theme
     --bulma-shadow: 0 0.5em 1em -0.125em hsla(var(--bulma-scheme-h), var(--bulma-scheme-s), 5%, 0.3),
-                    0 0px 0 1px hsla(var(--bulma-scheme-h), var(--bulma-scheme-s), 5%, 0.1);
+    0 0px 0 1px hsla(var(--bulma-scheme-h), var(--bulma-scheme-s), 5%, 0.1);
 
     // Buttons carry their own outer shadow (neutral gray, l: 20%) which reads
     // as a light halo on dark surfaces — especially on outlined-button hover,
@@ -54,17 +43,11 @@
         --bulma-button-outer-shadow-l: 0%;
     }
 
-    // Issue 4: Info color (cyan) is too light in dark theme
-    // The default info color hsl(198, 100%, 70%) is too light for dark backgrounds.
-    // Reduce lightness to improve contrast while maintaining the cyan hue.
+    // Info color (cyan) is too light in dark theme
     --bulma-info-l: 50%;
     --bulma-info-on-scheme-l: 60%;
 
-    // Issue 5: Outlined buttons need visible borders and text in dark theme
-    // Default outlined buttons use --bulma-scheme-main-l (dark) making them
-    // invisible. Mirror the plain-button look (subtle border + strong text)
-    // so they match e.g. the "Select CSV file" button.
-    // Exclude colored variants (is-primary, is-info, etc.) which already have visible colors.
+    // Outlined buttons need visible borders and text in dark theme
     .button.is-outlined:not(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger, .is-dark, .is-light, .is-secondary) {
         border-color: var(--bulma-border);
         color: var(--bulma-text-strong);
@@ -77,17 +60,12 @@
 
     // Buefy's loading overlay (b-table :loading, loading spinners) uses a
     // 50% white wash — pleasant on light surfaces, but a harsh light-gray
-    // veil on dark tables. Use a subtle dark veil instead so the table
-    // dims rather than washes out; the spinner keeps its light button
-    // color and stays visible.
+    // veil on dark tables.
     .loading-overlay {
         --bulma-loading-background: hsla(var(--bulma-scheme-h), var(--bulma-scheme-s), 6%, 0.6);
     }
 
-    // Buefy's b-upload drag-drop zone (.upload-draggable.is-hovered) tints
-    // with --bulma-primary-light, a fixed pale green that Bulma's dark theme
-    // does not adjust — it reads as a bright near-white wash on dark forms.
-    // Use the same dark-green tint treatment as .has-background-primary-light.
+    // Buefy's b-upload drag-drop zone tints
     .upload-draggable.is-hovered {
         background-color: hsl(var(--bulma-primary-h), var(--bulma-primary-s), 16%) !important;
     }
@@ -103,28 +81,13 @@
     @include dark-surface-overrides;
 }
 
-// ---------------------------------------------------------------------------
-// Colorless outlined buttons (light theme)
-//
-// Bulma 1 derives .button.is-outlined's border/text from the scheme color,
-// which is white in the light theme — i.e. invisible on white surfaces (a
-// regression from Bulma 0.9, where such buttons had a gray border and dark
-// text). The dark-theme counterpart lives in the mixin above.
-// ---------------------------------------------------------------------------
-
 .button.is-outlined:not(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger, .is-dark, .is-light, .is-secondary) {
     border-color: var(--bulma-border);
     color: var(--bulma-text-strong);
 }
 
-// ---------------------------------------------------------------------------
-// Issue 6: Hide Buefy's duplicate sort icon
-//
-// Buefy's table component renders its own sort-icon when columns are sortable,
-// but this app uses a custom nz-sortable-column-header component that already
-// displays sort indicators. Hide Buefy's built-in icon to avoid duplication.
-// ---------------------------------------------------------------------------
-
+// Hide Buefy's built-in table sort-icon icon to avoid duplication with our 
+// custom design.
 .b-table .table th .sort-icon {
     display: none !important;
 }
