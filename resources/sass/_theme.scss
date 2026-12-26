@@ -83,6 +83,14 @@
     .loading-overlay {
         --bulma-loading-background: hsla(var(--bulma-scheme-h), var(--bulma-scheme-s), 6%, 0.6);
     }
+
+    // Buefy's b-upload drag-drop zone (.upload-draggable.is-hovered) tints
+    // with --bulma-primary-light, a fixed pale green that Bulma's dark theme
+    // does not adjust — it reads as a bright near-white wash on dark forms.
+    // Use the same dark-green tint treatment as .has-background-primary-light.
+    .upload-draggable.is-hovered {
+        background-color: hsl(var(--bulma-primary-h), var(--bulma-primary-s), 16%) !important;
+    }
 }
 
 @media (prefers-color-scheme: dark) {
