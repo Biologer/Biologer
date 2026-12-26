@@ -48,7 +48,10 @@ $badge-colors: primary, link, info, success, warning, danger, light, dark, secon
     background: var(--bulma-primary)
     background-clip: padding-box
     border-radius: $badge-border-radius
-    box-shadow: 0 0 0 $badge-border-size var(--bulma-scheme-main)
+    // The ring is white in every theme: the badge sits on the colored navbar
+    // in both light and dark mode, and a theme-aware surface color produced
+    // an awkward dark halo around the dot in dark mode.
+    box-shadow: 0 0 0 $badge-border-size var(--bulma-white)
     color: var(--bulma-primary-invert)
     content: attr(data-badge)
     display: inline-block

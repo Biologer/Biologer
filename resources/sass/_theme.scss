@@ -54,16 +54,6 @@
         --bulma-button-outer-shadow-l: 0%;
     }
 
-    // Issue 3: The notification badge ring uses var(--bulma-scheme-main) (9%
-    // lightness in dark mode), but the bell sits on the page surface
-    // (--bulma-background, 14%), so the ring shows up as an awkward dark halo.
-    // Match the ring to the page surface so the dot sits cleanly on it.
-    // (In light mode the ring already matches the body surface, so it is
-    // deliberately left untouched.)
-    .badge[data-badge]::after {
-        box-shadow: 0 0 0 0.1rem var(--bulma-background) !important;
-    }
-
     // Issue 4: Info color (cyan) is too light in dark theme
     // The default info color hsl(198, 100%, 70%) is too light for dark backgrounds.
     // Reduce lightness to improve contrast while maintaining the cyan hue.
@@ -72,10 +62,11 @@
 
     // Issue 5: Outlined buttons need visible borders and text in dark theme
     // Default outlined buttons use --bulma-scheme-main-l (dark) making them
-    // invisible. Use text-strong color for better visibility.
+    // invisible. Mirror the plain-button look (subtle border + strong text)
+    // so they match e.g. the "Select CSV file" button.
     // Exclude colored variants (is-primary, is-info, etc.) which already have visible colors.
     .button.is-outlined:not(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger, .is-dark, .is-light, .is-secondary) {
-        border-color: var(--bulma-text-strong);
+        border-color: var(--bulma-border);
         color: var(--bulma-text-strong);
 
         &:hover {
@@ -93,6 +84,20 @@
 
 @include cv.bulma-theme($name: "dark") {
     @include dark-surface-overrides;
+}
+
+// ---------------------------------------------------------------------------
+// Colorless outlined buttons (light theme)
+//
+// Bulma 1 derives .button.is-outlined's border/text from the scheme color,
+// which is white in the light theme — i.e. invisible on white surfaces (a
+// regression from Bulma 0.9, where such buttons had a gray border and dark
+// text). The dark-theme counterpart lives in the mixin above.
+// ---------------------------------------------------------------------------
+
+.button.is-outlined:not(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger, .is-dark, .is-light, .is-secondary) {
+    border-color: var(--bulma-border);
+    color: var(--bulma-text-strong);
 }
 
 // ---------------------------------------------------------------------------
