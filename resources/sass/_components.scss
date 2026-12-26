@@ -170,7 +170,9 @@
 }
 
 .view-group-card__content {
-    background-color: #fff;
+    // Theme-aware surface: white in the light theme (as before), dark in the
+    // dark theme — previously hardcoded #fff, which left white panels in dark mode.
+    background-color: var(--bulma-scheme-main);
     border-top-right-radius: .25rem;
     border-bottom-right-radius: .25rem;
     padding: 1rem;
