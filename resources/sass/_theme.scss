@@ -32,6 +32,57 @@
         // info hue instead.
         background-color: hsl(var(--bulma-info-h), var(--bulma-info-s), 16%) !important;
     }
+
+    .has-background-primary-light {
+        // Same treatment for the brand-green light variant (about-page
+        // callout box), otherwise it stays pale with unreadable light text.
+        background-color: hsl(var(--bulma-primary-h), var(--bulma-primary-s), 16%) !important;
+    }
+
+    // Issue 2: Reduce shadow intensity in dark theme
+    // Bulma's dark theme registers shadow as white (register-hsl("shadow", white)),
+    // creating a "glow" effect that's too prominent on dark backgrounds.
+    // Override with a darker, more subtle shadow using the scheme hue.
+    --bulma-shadow: 0 0.5em 1em -0.125em hsla(var(--bulma-scheme-h), var(--bulma-scheme-s), 5%, 0.3),
+                    0 0px 0 1px hsla(var(--bulma-scheme-h), var(--bulma-scheme-s), 5%, 0.1);
+
+    // Buttons carry their own outer shadow (neutral gray, l: 20%) which reads
+    // as a light halo on dark surfaces — especially on outlined-button hover,
+    // where Bulma raises the shadow alpha to 1. Switch it to black so the
+    // elevation stays subtle.
+    .button {
+        --bulma-button-outer-shadow-l: 0%;
+    }
+
+    // Issue 3: The notification badge ring uses var(--bulma-scheme-main) (9%
+    // lightness in dark mode), but the bell sits on the page surface
+    // (--bulma-background, 14%), so the ring shows up as an awkward dark halo.
+    // Match the ring to the page surface so the dot sits cleanly on it.
+    // (In light mode the ring already matches the body surface, so it is
+    // deliberately left untouched.)
+    .badge[data-badge]::after {
+        box-shadow: 0 0 0 0.1rem var(--bulma-background) !important;
+    }
+
+    // Issue 4: Info color (cyan) is too light in dark theme
+    // The default info color hsl(198, 100%, 70%) is too light for dark backgrounds.
+    // Reduce lightness to improve contrast while maintaining the cyan hue.
+    --bulma-info-l: 50%;
+    --bulma-info-on-scheme-l: 60%;
+
+    // Issue 5: Outlined buttons need visible borders and text in dark theme
+    // Default outlined buttons use --bulma-scheme-main-l (dark) making them
+    // invisible. Use text-strong color for better visibility.
+    // Exclude colored variants (is-primary, is-info, etc.) which already have visible colors.
+    .button.is-outlined:not(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger, .is-dark, .is-light, .is-secondary) {
+        border-color: var(--bulma-text-strong);
+        color: var(--bulma-text-strong);
+
+        &:hover {
+            background-color: hsla(var(--bulma-scheme-h), var(--bulma-scheme-s), var(--bulma-scheme-main-l), 0.1);
+            border-color: var(--bulma-text);
+        }
+    }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -42,4 +93,16 @@
 
 @include cv.bulma-theme($name: "dark") {
     @include dark-surface-overrides;
+}
+
+// ---------------------------------------------------------------------------
+// Issue 6: Hide Buefy's duplicate sort icon
+//
+// Buefy's table component renders its own sort-icon when columns are sortable,
+// but this app uses a custom nz-sortable-column-header component that already
+// displays sort indicators. Hide Buefy's built-in icon to avoid duplication.
+// ---------------------------------------------------------------------------
+
+.b-table .table th .sort-icon {
+    display: none !important;
 }
