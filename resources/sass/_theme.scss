@@ -74,6 +74,15 @@
             border-color: var(--bulma-text);
         }
     }
+
+    // Buefy's loading overlay (b-table :loading, loading spinners) uses a
+    // 50% white wash — pleasant on light surfaces, but a harsh light-gray
+    // veil on dark tables. Use a subtle dark veil instead so the table
+    // dims rather than washes out; the spinner keeps its light button
+    // color and stays visible.
+    .loading-overlay {
+        --bulma-loading-background: hsla(var(--bulma-scheme-h), var(--bulma-scheme-s), 6%, 0.6);
+    }
 }
 
 @media (prefers-color-scheme: dark) {
