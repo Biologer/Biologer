@@ -6,7 +6,8 @@
         <div class="container is-fluid">
             <div class="navbar-brand">
                 <a class="navbar-item" href="{{ url('/') }}" title="{{ config('app.name') }}">
-                    <img src="{{ asset('img/logo.svg') }}" alt="{{ config('app.name') }}" class="navbar-logo">
+                    <img src="{{ asset('img/logo.svg') }}" alt="{{ config('app.name') }}" class="navbar-logo navbar-logo-light">
+                    <img src="{{ asset('img/logo_dark.svg') }}" alt="{{ config('app.name') }}" class="navbar-logo navbar-logo-dark">
                 </a>
 
                 <div class="navbar-burger" :class="{ 'is-active': navbar.active }" @click="navbar.toggle">

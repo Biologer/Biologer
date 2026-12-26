@@ -3,7 +3,10 @@
 @section('content')
     <section class="section is-hidden-touch mb-8">
         <div class="container has-text-centered">
-            <h1><img src="{{ asset('img/logo.svg') }}" class="image banner-image mx-auto" alt="{{ config('app.name') }}"></h1>
+            <h1>
+                <img src="{{ asset('img/logo.svg') }}" class="image banner-image banner-image-light mx-auto" alt="{{ config('app.name') }}">
+                <img src="{{ asset('img/logo_dark.svg') }}" class="image banner-image banner-image-dark mx-auto" alt="{{ config('app.name') }}">
+            </h1>
         </div>
     </section>
 

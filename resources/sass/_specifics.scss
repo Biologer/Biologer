@@ -50,6 +50,41 @@ body {
     }
 }
 
+// Theme-aware logo switching: show the light-theme logo by default,
+// swap to the dark-theme logo when the OS prefers dark mode (or when
+// [data-theme="dark"] / .theme-dark is set explicitly).
+.navbar-logo-dark,
+.banner-image-dark {
+    display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        .navbar-logo-light,
+        .banner-image-light {
+            display: none;
+        }
+
+        .navbar-logo-dark,
+        .banner-image-dark {
+            display: inline-block;
+        }
+    }
+}
+
+.theme-dark,
+[data-theme="dark"] {
+    .navbar-logo-light,
+    .banner-image-light {
+        display: none;
+    }
+
+    .navbar-logo-dark,
+    .banner-image-dark {
+        display: inline-block;
+    }
+}
+
 ul.is-done li:before {
     content: "\f05d";
     font-family: FontAwesome;
