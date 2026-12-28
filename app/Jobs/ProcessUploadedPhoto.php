@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Photo;
+use App\AbstractPhoto;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -18,7 +18,7 @@ class ProcessUploadedPhoto implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     /**
-     * @var \App\Photo
+     * @var \App\AbstractPhoto
      */
     public $photo;
 
@@ -35,11 +35,11 @@ class ProcessUploadedPhoto implements ShouldQueue
     /**
      * Create a new job instance.
      *
-     * @param  \App\Photo  $photo
+     * @param  \App\AbstractPhoto  $photo
      * @param  array  $crop
      * @return void
      */
-    public function __construct(Photo $photo, $crop = [], $localPublicPath = null)
+    public function __construct(AbstractPhoto $photo, $crop = [], $localPublicPath = null)
     {
         $this->photo = $photo;
         $this->crop = $crop;

@@ -5,7 +5,7 @@ namespace Tests\Feature\Api;
 use App\FieldObservation;
 use App\ImageLicense;
 use App\Jobs\ProcessUploadedPhoto;
-use App\MicrophotographyPhoto;
+use App\Microphotography;
 use App\ObservationType;
 use App\Photo;
 use App\User;
@@ -81,17 +81,17 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
     }
 
     #[Test]
-    public function microphotography_photo_is_required_when_microphotography_type_is_selected(): void
+    public function microphotography_is_required_when_microphotography_type_is_selected(): void
     {
         $this->createAuthenticatedUser();
 
         $this->postJson('/api/field-observations', $this->validParams([
             'observation_types_ids' => [ObservationType::where('slug', 'microphotography')->first()->id],
-        ]))->assertJsonValidationErrors('microphotography_photos');
+        ]))->assertJsonValidationErrors('microphotography');
     }
 
     #[Test]
-    public function microphotography_photos_can_be_saved_with_observation(): void
+    public function microphotography_can_be_saved_with_observation(): void
     {
         config(['biologer.photo_resize_dimension' => null]);
 
@@ -104,12 +104,12 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
         File::image('test-image.jpg')->storeAs("uploads/{$user->id}", 'test-image.jpg', 'public');
 
         $photosCount = Photo::count();
-        $microphotographyPhotosCount = MicrophotographyPhoto::count();
+        $microphotographyPhotosCount = Microphotography::count();
 
         $this->postJson('/api/field-observations', $this->validParams([
             'observer' => 'John Doe',
             'observation_types_ids' => [ObservationType::where('slug', 'microphotography')->first()->id],
-            'microphotography_photos' => [
+            'microphotography' => [
                 [
                     'path' => 'test-image.jpg',
                 ],
@@ -117,19 +117,19 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
         ]))->assertCreated();
 
         $this->assertEquals($photosCount, Photo::count());
-        MicrophotographyPhoto::assertCount($microphotographyPhotosCount + 1);
+        Microphotography::assertCount($microphotographyPhotosCount + 1);
 
-        $photo = MicrophotographyPhoto::latest()->first();
+        $photo = Microphotography::latest()->first();
         $fieldObservation = FieldObservation::latest()->first();
 
-        $this->assertEquals("microphotography_photos/{$photo->id}/test-image.jpg", $photo->path);
+        $this->assertEquals("microphotography/{$photo->id}/test-image.jpg", $photo->path);
         $this->assertEquals('John Doe', $photo->author);
         $this->assertTrue($fieldObservation->microphotographyPhotos->contains($photo));
         $this->assertNotEmpty($photo->url);
     }
 
     #[Test]
-    public function microphotography_photos_are_queued_to_be_processed(): void
+    public function microphotography_can_be_queued_to_be_processed(): void
     {
         config(['biologer.photo_resize_dimension' => 800]);
 
@@ -141,7 +141,7 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
         $this->postJson('/api/field-observations', $this->validParams([
             'observer' => 'John Doe',
             'observation_types_ids' => [ObservationType::where('slug', 'microphotography')->first()->id],
-            'microphotography_photos' => [
+            'microphotography' => [
                 [
                     'path' => 'test-image.jpg',
                     'crop' => ['width' => 100, 'height' => 100, 'x' => 100, 'y' => 100],
@@ -149,7 +149,7 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
             ],
         ]))->assertCreated();
 
-        $photo = MicrophotographyPhoto::latest()->first();
+        $photo = Microphotography::latest()->first();
 
         Queue::assertPushed(ProcessUploadedPhoto::class, function ($job) use ($photo) {
             return $job->photo->is($photo);
@@ -167,7 +167,7 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
     }
 
     #[Test]
-    public function microphotography_photos_are_not_attached_to_regular_observation_photos(): void
+    public function microphotography_can_be_saved_separately_from_regular_observation_photos(): void
     {
         config(['biologer.photo_resize_dimension' => null]);
 
@@ -179,7 +179,7 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
         $this->postJson('/api/field-observations', $this->validParams([
             'observer' => 'John Doe',
             'observation_types_ids' => [ObservationType::where('slug', 'microphotography')->first()->id],
-            'microphotography_photos' => [
+            'microphotography' => [
                 [
                     'path' => 'test-image.jpg',
                     'license' => ImageLicense::CC_BY_SA,

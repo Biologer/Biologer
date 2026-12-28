@@ -3,10 +3,12 @@
 namespace App;
 
 use App\Concerns\CanMemoize;
+use App\Concerns\ManagesPhotos;
 use App\Concerns\MappedSorting;
 use App\Contracts\FlatArrayable;
 use App\Filters\Filterable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -14,7 +16,7 @@ use Spatie\Activitylog\Models\Activity;
 
 class FieldObservation extends Model implements FlatArrayable
 {
-    use HasFactory, CanMemoize, Filterable, MappedSorting;
+    use HasFactory, CanMemoize, Filterable, MappedSorting, ManagesPhotos;
 
     const STATUS_APPROVED = 'approved';
     const STATUS_PENDING = 'pending';
@@ -126,14 +128,9 @@ class FieldObservation extends Model implements FlatArrayable
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
      */
-    public function microphotographyPhotos()
+    public function microphotographies(): BelongsToMany
     {
-        return $this->belongsToMany(
-            MicrophotographyPhoto::class,
-            'microphotography_photo',
-            'field_observation_id',
-            'microphotography_photo_id'
-        );
+        return $this->belongsToMany(Microphotography::class);
     }
 
     /**
@@ -427,21 +424,13 @@ class FieldObservation extends Model implements FlatArrayable
      *
      * @param  \Illuminate\Support\Collection|array  $photos Paths
      * @param  int  $defaultLicense
-     * @return \Illuminate\Database\Eloquent\Collection
      */
     public function addPhotos($photos, $defaultLicense)
     {
-        $photos = Collection::wrap($photos);
-
-        return $this->photos()->saveMany(
-            collect($photos)->filter(function ($photo) {
-                return UploadedPhoto::exists($photo['path']);
-            })->map(function ($photo) use ($defaultLicense) {
-                return Photo::store(UploadedPhoto::relativePath($photo['path']), [
-                    'author' => $this->observation->observer,
-                    'license' => empty($photo['license']) ? $defaultLicense : $photo['license'],
-                ], Arr::get($photo, 'crop', []));
-            })
+        return $this->addRelatedPhotos(
+            $this->photos(),
+            $photos,
+            $defaultLicense
         );
     }
 
@@ -450,52 +439,15 @@ class FieldObservation extends Model implements FlatArrayable
      *
      * @param  \Illuminate\Support\Collection|array  $photos
      * @param  int  $defaultLicense
-     * @return void
+     * @return array
      */
-    public function syncPhotos($photos, $defaultLicense)
+    public function syncPhotos($photos, $defaultLicense): array
     {
-        $photos = Collection::wrap($photos);
-
-        $result = [
-            'cropped' => [],
-            'added' => [],
-            'removed' => [],
-        ];
-
-        $current = $this->photos()->get();
-
-        // Removing
-        $current->whereNotIn('id', $photos->pluck('id'))->each(function ($photo) use (&$result) {
-            $result['removed'][] = $photo;
-            $photo->delete();
-        });
-
-        // Cropping old
-        $old = $current->pluck('id')->intersect($photos->pluck('id'));
-
-        $current->whereIn('id', $old)->each(function ($photo) use ($photos, &$result, $defaultLicense) {
-            $updatedPhoto = $photos->where('id', $photo->id)->first();
-
-            if (array_key_exists('license', $updatedPhoto) && $updatedPhoto['license'] != $photo->license) {
-                $photo->update(['license' => $updatedPhoto['license'] ?? $defaultLicense]);
-            }
-
-            $crop = Arr::get($updatedPhoto, 'crop');
-
-            if ($crop) {
-                $result['cropped'][] = $photo;
-                $photo->queueProcessing($crop);
-            }
-        });
-
-        // Adding new
-        $new = $photos->filter(function ($photo) {
-            return empty(Arr::get($photo, 'id'));
-        });
-
-        $result['added'] = $this->addPhotos($new, $defaultLicense)->all();
-
-        return $result;
+        return $this->syncRelatedPhotos(
+            $this->photos(),
+            $photos,
+            $defaultLicense
+        );
     }
 
     /**
@@ -503,21 +455,13 @@ class FieldObservation extends Model implements FlatArrayable
      *
      * @param  \Illuminate\Support\Collection|array  $photos Paths
      * @param  int  $defaultLicense
-     * @return \Illuminate\Database\Eloquent\Collection
      */
-    public function addMicrophotographyPhotos($photos, $defaultLicense)
+    public function addMicrophotographies($microphotographies, $defaultLicense)
     {
-        $photos = Collection::wrap($photos);
-
-        return $this->microphotographyPhotos()->saveMany(
-            collect($photos)->filter(function ($photo) {
-                return UploadedPhoto::exists($photo['path']);
-            })->map(function ($photo) use ($defaultLicense) {
-                return MicrophotographyPhoto::store(UploadedPhoto::relativePath($photo['path']), [
-                    'author' => $this->observation->observer,
-                    'license' => empty($photo['license']) ? $defaultLicense : $photo['license'],
-                ], Arr::get($photo, 'crop', []));
-            })
+        return $this->addRelatedPhotos(
+            $this->microphotographies(),
+            $microphotographies,
+            $defaultLicense
         );
     }
 
@@ -528,50 +472,13 @@ class FieldObservation extends Model implements FlatArrayable
      * @param  int  $defaultLicense
      * @return array
      */
-    public function syncMicrophotographyPhotos($photos, $defaultLicense)
+    public function syncMicrophotographies($microphotographies, $defaultLicense): array
     {
-        $photos = Collection::wrap($photos);
-
-        $result = [
-            'cropped' => [],
-            'added' => [],
-            'removed' => [],
-        ];
-
-        $current = $this->microphotographyPhotos()->get();
-
-        // Removing
-        $current->whereNotIn('id', $photos->pluck('id'))->each(function ($photo) use (&$result) {
-            $result['removed'][] = $photo;
-            $photo->delete();
-        });
-
-        // Cropping old
-        $old = $current->pluck('id')->intersect($photos->pluck('id'));
-
-        $current->whereIn('id', $old)->each(function ($photo) use ($photos, &$result, $defaultLicense) {
-            $updatedPhoto = $photos->where('id', $photo->id)->first();
-
-            if (array_key_exists('license', $updatedPhoto) && $updatedPhoto['license'] != $photo->license) {
-                $photo->update(['license' => $updatedPhoto['license'] ?? $defaultLicense]);
-            }
-
-            $crop = Arr::get($updatedPhoto, 'crop');
-
-            if ($crop) {
-                $result['cropped'][] = $photo;
-                $photo->queueProcessing($crop);
-            }
-        });
-
-        // Adding new
-        $new = $photos->filter(function ($photo) {
-            return empty(Arr::get($photo, 'id'));
-        });
-
-        $result['added'] = $this->addMicrophotographyPhotos($new, $defaultLicense)->all();
-
-        return $result;
+        return $this->syncRelatedPhotos(
+            $this->microphotographies(),
+            $microphotographies,
+            $defaultLicense
+        );
     }
 
     /**
@@ -779,7 +686,7 @@ class FieldObservation extends Model implements FlatArrayable
             'transect_visit_id' => $this->transect_visit_id,
             'dna_sequence' => $this->dna_sequence,
             'dna_link' => $this->dna_link,
-            'microphotography_photos' => $this->microphotographyPhotos,
+            'microphotographies' => $this->microphotographies,
         ];
     }
 
@@ -832,7 +739,7 @@ class FieldObservation extends Model implements FlatArrayable
             'transect_visit_id' => $this->transect_visit_id,
             'dna_sequence' => $this->dna_sequence,
             'dna_link' => $this->dna_link,
-            'microphotography_photos' => $this->microphotographyPhotos,
+            'microphotographies' => $this->microphotographies,
         ];
     }
 
@@ -859,7 +766,7 @@ class FieldObservation extends Model implements FlatArrayable
         static::deleting(function ($model) {
             $model->observation->delete();
             $model->activity()->delete();
-            $model->microphotographyPhotos->each->delete();
+            $model->microphotographies()->get()->each->delete();
         });
     }
 

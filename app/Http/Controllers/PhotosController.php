@@ -2,45 +2,56 @@
 
 namespace App\Http\Controllers;
 
+use App\AbstractPhoto;
 use App\ImageLicense;
-use App\MicrophotographyPhoto;
+use App\Microphotography;
 use App\Photo;
 
 class PhotosController extends Controller
 {
     public function file(Photo $photo)
     {
-        $this->authorize('viewOriginal', $photo);
-
-        return Photo::filesystem()->response($photo->finalPath());
+        return $this->originalResponse($photo);
     }
 
     public function public(Photo $photo)
     {
-        abort_unless($photo->isVisibleToPublic(), 404);
-
-        if (ImageLicense::PARTIALLY_OPEN === $photo->license) {
-            return Photo::filesystem()->response($photo->watermarkedPath());
-        }
-
-        return Photo::filesystem()->response($photo->finalPath());
+        return $this->publicResponse($photo);
     }
 
-    public function microphotographyFile(MicrophotographyPhoto $photo)
+    public function microphotographyFile(Microphotography $photo)
+    {
+        return $this->originalResponse($photo);
+    }
+
+    public function microphotographyPublic(Microphotography $photo)
+    {
+        return $this->publicResponse($photo);
+    }
+
+    /**
+     * Return the original photo to an authorized user.
+     */
+    protected function originalResponse(AbstractPhoto $photo)
     {
         $this->authorize('viewOriginal', $photo);
 
-        return Photo::filesystem()->response($photo->finalPath());
+        return $photo::filesystem()->response(
+            $photo->finalPath()
+        );
     }
 
-    public function microphotographyPublic(MicrophotographyPhoto $photo)
+    /**
+     * Return the publicly available version of the photo.
+     */
+    protected function publicResponse(AbstractPhoto $photo)
     {
         abort_unless($photo->isVisibleToPublic(), 404);
 
-        if (ImageLicense::PARTIALLY_OPEN === $photo->license) {
-            return Photo::filesystem()->response($photo->watermarkedPath());
-        }
+        $path = ImageLicense::PARTIALLY_OPEN === $photo->license
+            ? $photo->watermarkedPath()
+            : $photo->finalPath();
 
-        return Photo::filesystem()->response($photo->finalPath());
+        return $photo::filesystem()->response($path);
     }
 }

@@ -155,9 +155,9 @@
 
       <template v-if="hasMicrophotographyType">
         <b-field
-          :label="trans('labels.field_observations.microphotography_photos')"
-          :error="form.errors.has('microphotography_photos')"
-          :message="form.errors.has('microphotography_photos') ? form.errors.first('microphotography_photos') : (!form.microphotography_photos.length ? trans('labels.field_observations.microphotography_photo_required') : null)"
+          :label="trans('labels.field_observations.microphotography')"
+          :error="form.errors.has('microphotography')"
+          :message="form.errors.has('microphotography') ? form.errors.first('microphotography') : (!form.microphotography.length ? trans('labels.field_observations.microphotography_photo_required') : null)"
         >
           <div class="columns">
             <div class="column is-one-third">
@@ -499,7 +499,7 @@ export default {
           atlas_code: null,
           dna_sequence: null,
           dna_link: null,
-          microphotography_photos: [],
+          microphotography: [],
         }
       }
     },
@@ -630,7 +630,7 @@ export default {
       })
 
       // Same for microphotography photos.
-      ;(observation.microphotography_photos || []).forEach(photo => {
+      ;(observation.microphotography || []).forEach(photo => {
         photo.crop = null
       })
 
@@ -943,7 +943,7 @@ export default {
      * @param {Object} image
      */
     onMicrophotographyPhotoUploaded(image) {
-      this.form.microphotography_photos.push({
+      this.form.microphotography.push({
         path: image.path,
         crop: image.crop,
         license: image.license
@@ -956,7 +956,7 @@ export default {
      * @param {Object} image
      */
     onMicrophotographyPhotoRemoved(image) {
-      _remove(this.form.microphotography_photos, { path: image.path })
+      _remove(this.form.microphotography, { path: image.path })
     },
 
     /**
@@ -965,14 +965,14 @@ export default {
      * @param {Object} croppedImage
      */
     onMicrophotographyPhotoCropped(croppedImage) {
-      const photoIndex = _findIndex(this.form.microphotography_photos, { path: croppedImage.path })
+      const photoIndex = _findIndex(this.form.microphotography, { path: croppedImage.path })
 
       if (photoIndex >= 0) {
-        const photo = _cloneDeep(this.form.microphotography_photos[photoIndex])
+        const photo = _cloneDeep(this.form.microphotography[photoIndex])
 
         photo.crop = croppedImage.crop
 
-        this.form.microphotography_photos.splice(photoIndex, 1, photo)
+        this.form.microphotography.splice(photoIndex, 1, photo)
       }
     },
 
@@ -983,11 +983,11 @@ export default {
      * @param {Number} license
      */
     onMicrophotographyLicenseChanged(photoIndex, license) {
-      const photo = _cloneDeep(this.form.microphotography_photos[photoIndex])
+      const photo = _cloneDeep(this.form.microphotography[photoIndex])
 
       photo.license = license
 
-      this.form.microphotography_photos[photoIndex] = photo
+      this.form.microphotography[photoIndex] = photo
     },
 
     /**
@@ -998,10 +998,10 @@ export default {
      * @return {String}
      */
     getMicrophotographyPhotoAttribute(photoIndex = 0, attribute = 'url') {
-      let value = _get(this.observation, `microphotography_photos.${photoIndex}.${attribute}`, '')
+      let value = _get(this.observation, `microphotography.${photoIndex}.${attribute}`, '')
 
       if (attribute === 'url' && value) {
-        const updated = dayjs(_get(this.observation, `microphotography_photos.${photoIndex}.updated_at`, null))
+        const updated = dayjs(_get(this.observation, `microphotography.${photoIndex}.updated_at`, null))
 
         value += updated.isValid() ? `?v=${updated.unix()}` : ''
       }

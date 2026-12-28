@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\MicrophotographyPhoto;
+use App\Microphotography;
 use App\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
@@ -14,10 +14,10 @@ class MicrophotographyPhotoPolicy
      * Owner or curator in charge of taxon of the observation the photo belongs to.
      *
      * @param  \App\User  $user
-     * @param  \App\MicrophotographyPhoto  $photo
+     * @param  \App\Microphotography  $photo
      * @return bool
      */
-    public function viewOriginal(User $user, MicrophotographyPhoto $photo)
+    public function viewOriginal(User $user, Microphotography $photo)
     {
         if ($user->hasRole('admin')) {
             return true;
