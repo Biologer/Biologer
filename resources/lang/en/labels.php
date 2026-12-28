@@ -142,8 +142,8 @@ return [
         'mgrs10k' => 'MGRS 10K',
         'atlas_code' => 'Atlas Code',
 
-        'microphotography' => 'Microphotography Photos',
-        'microphotography_required' => 'At least one microphotography photo is required when the microphotography observation type is selected.',
+        'microphotographies' => 'Microphotography Photos',
+        'microphotographies_required' => 'At least one microphotography photo is required when the microphotography observation type is selected.',
         'dna_sequence' => 'DNA Sequence',
         'dna_link' => 'DNA Link',
 

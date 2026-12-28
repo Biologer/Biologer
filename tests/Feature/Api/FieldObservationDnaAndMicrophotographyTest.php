@@ -104,7 +104,7 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
         File::image('test-image.jpg')->storeAs("uploads/{$user->id}", 'test-image.jpg', 'public');
 
         $photosCount = Photo::count();
-        $microphotographyPhotosCount = Microphotography::count();
+        $microphotographiesCount = Microphotography::count();
 
         $this->postJson('/api/field-observations', $this->validParams([
             'observer' => 'John Doe',
@@ -117,14 +117,14 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
         ]))->assertCreated();
 
         $this->assertEquals($photosCount, Photo::count());
-        Microphotography::assertCount($microphotographyPhotosCount + 1);
+        $this->assertEquals($microphotographiesCount + 1, Microphotography::count());
 
         $photo = Microphotography::latest()->first();
         $fieldObservation = FieldObservation::latest()->first();
 
         $this->assertEquals("microphotography/{$photo->id}/test-image.jpg", $photo->path);
         $this->assertEquals('John Doe', $photo->author);
-        $this->assertTrue($fieldObservation->microphotographyPhotos->contains($photo));
+        $this->assertTrue($fieldObservation->microphotographies->contains($photo));
         $this->assertNotEmpty($photo->url);
     }
 
@@ -190,6 +190,6 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
         $fieldObservation = FieldObservation::latest()->first();
 
         $this->assertCount(0, $fieldObservation->observation->photos);
-        $this->assertCount(1, $fieldObservation->microphotographyPhotos);
+        $this->assertCount(1, $fieldObservation->microphotographies);
     }
 }
