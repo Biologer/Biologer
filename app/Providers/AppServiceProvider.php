@@ -64,6 +64,8 @@ class AppServiceProvider extends ServiceProvider
             });
         });
 
+        // Passport 13 UUIDs are disabled by default, but we want to keep using integer IDs for now.
+        Passport::$clientUuids = false;
         Passport::enablePasswordGrant();
 
     }

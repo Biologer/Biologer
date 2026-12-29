@@ -28,7 +28,7 @@ class Watermark
      * @param  Image|null  $image
      * @return bool
      */
-    public function applyTo(Photo $photo, Image $image = null)
+    public function applyTo(AbstractPhoto $photo, ?Image $image = null)
     {
         if (! file_exists($this->watermark)) {
             return false;
@@ -36,7 +36,7 @@ class Watermark
 
         try {
             $manager = new ImageManager(new Driver());
-            $image = $image ?: $manager->decodePath($photo->getContent());
+            $image ??= $manager->decode($photo->getContent());
 
             $watermark = $this->getWatermarkFor($image);
 

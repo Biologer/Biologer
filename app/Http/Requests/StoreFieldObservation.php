@@ -78,19 +78,19 @@ class StoreFieldObservation extends FormRequest
             ],
             'dna_sequence' => ['nullable', 'string'],
             'dna_link' => ['nullable', 'url', 'max:255'],
-            'microphotography_photos' => [
+            'microphotographies' => [
                 'nullable',
                 'array',
                 'max:'.config('biologer.photos_per_observation'),
-                Rule::requiredIf($this->hasMicrophotographyType()),
+                Rule::requiredIf($this->hasmicrophotographiesType('microphotography')),
             ],
-            'microphotography_photos.*.path' => ['required_with:microphotography_photos', 'string'],
-            'microphotography_photos.*.crop' => ['nullable', 'array'],
-            'microphotography_photos.*.crop.x' => ['required_with:microphotography_photos.*.crop', 'integer'],
-            'microphotography_photos.*.crop.y' => ['required_with:microphotography_photos.*.crop', 'integer'],
-            'microphotography_photos.*.crop.width' => ['required_with:microphotography_photos.*.crop', 'integer'],
-            'microphotography_photos.*.crop.height' => ['required_with:microphotography_photos.*.crop', 'integer'],
-            'microphotography_photos.*.license' => ['nullable', Rule::in(ImageLicense::ids())],
+            'microphotographies.*.path' => ['required_with:microphotographies', 'string'],
+            'microphotographies.*.crop' => ['nullable', 'array'],
+            'microphotographies.*.crop.x' => ['required_with:microphotographies.*.crop', 'integer'],
+            'microphotographies.*.crop.y' => ['required_with:microphotographies.*.crop', 'integer'],
+            'microphotographies.*.crop.width' => ['required_with:microphotographies.*.crop', 'integer'],
+            'microphotographies.*.crop.height' => ['required_with:microphotographies.*.crop', 'integer'],
+            'microphotographies.*.license' => ['nullable', Rule::in(ImageLicense::ids())],
             'observed_by_id' => ['nullable', Rule::exists('users', 'id')],
             'identified_by_id' => ['nullable', Rule::exists('users', 'id')],
             'dataset' => ['nullable', 'string', 'max:255'],
@@ -101,15 +101,16 @@ class StoreFieldObservation extends FormRequest
     }
 
     /**
-     * Check if the microphotography observation type is selected.
+     * Check if the microphotographies observation type is selected.
      *
      * @return bool
      */
-    protected function hasMicrophotographyType()
+    protected function hasmicrophotographiesType(string $slug): bool
     {
-        $typeId = optional(ObservationType::where('slug', 'microphotography')->first())->id;
+        $typeId = ObservationType::where('slug', $slug)->value('id');
 
-        return $typeId && in_array($typeId, (array) $this->input('observation_types_ids', []));
+        return $typeId !== null
+            && in_array($typeId, (array) $this->input('observation_types_ids', []));
     }
 
     /**
@@ -120,7 +121,7 @@ class StoreFieldObservation extends FormRequest
     public function messages()
     {
         return [
-            'microphotography_photos.required' => __('labels.field_observations.microphotography_photo_required'),
+            'microphotographies.required' => __('labels.field_observations.microphotographies_required'),
         ];
     }
 
@@ -138,8 +139,8 @@ class StoreFieldObservation extends FormRequest
                     $this->user()->settings()->get('image_license')
                 );
 
-                $fieldObservation->addMicrophotographyPhotos(
-                    collect($this->input('microphotography_photos', [])),
+                $fieldObservation->addMicrophotographies(
+                    collect($this->input('microphotographies', [])),
                     $this->user()->settings()->get('image_license')
                 );
 

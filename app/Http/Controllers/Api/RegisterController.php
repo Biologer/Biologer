@@ -25,7 +25,17 @@ class RegisterController
     protected function validate(Request $request)
     {
         return validator($request->all(), [
-            'client_id' => ['required', Rule::exists(Client::class, 'id')->where('password_client', true)],
+            'client_id' => [
+                'bail',
+                'required',
+                'integer',
+                Rule::exists(Client::class, 'id')
+                    ->where(
+                        fn ($query) => $query
+                        ->whereJsonContains('grant_types', 'password')
+                        ->where('revoked', false)
+                    ),
+            ],
             'client_secret' => ['required', 'string'],
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
@@ -35,14 +45,18 @@ class RegisterController
             'data_license' => ['required', Rule::in(License::ids())],
             'image_license' => ['required', Rule::in(ImageLicense::ids())],
         ])->after(function ($validator) use ($request) {
-            if (isset($validator->failed()['client_id'])) {
+            if ($validator->errors()->hasAny(['client_id', 'client_secret'])) {
                 return;
             }
 
             $client = Client::find($request->client_id);
 
-            if ($client->secret !== $request->client_secret) {
-                $validator->errors()->add('client_secret', __('Client secret is not valid.'));
+            if (! $client || ! $client->secret ||
+                ! Hash::check($request->client_secret, $client->secret)) {
+                $validator->errors()->add(
+                    'client_secret',
+                    __('Client secret is not valid.')
+                );
             }
         })->validate();
     }
@@ -67,15 +81,15 @@ class RegisterController
 
     protected function authenticate(Request $request)
     {
-        $client = Client::find($request->client_id);
-
-        return app(Kernel::class)->handle(Request::create(route('passport.token'), 'POST', [
-            'grant_type' => 'password',
-            'client_id' => $client->id,
-            'client_secret' => $client->secret,
-            'username' => $request->email,
-            'password' => $request->password,
-            'scope' => '',
-        ]));
+        return app(Kernel::class)->handle(
+            Request::create(route('passport.token'), 'POST', [
+                'grant_type' => 'password',
+                'client_id' => $request->client_id,
+                'client_secret' => $request->client_secret,
+                'username' => $request->email,
+                'password' => $request->password,
+                'scope' => '',
+            ])
+        );
     }
 }
