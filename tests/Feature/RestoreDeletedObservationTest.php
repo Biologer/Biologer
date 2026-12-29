@@ -307,4 +307,66 @@ final class RestoreDeletedObservationTest extends TestCase
             FieldObservation::withTrashed()->find($fieldObservation->id)->trashed()
         );
     }
+
+    #[Test]
+    public function curator_sees_only_deleted_observations_within_their_curatorship(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $curator = User::factory()->create()->assignRoles('curator');
+        $curatedTaxon = Taxon::factory()->create();
+        $curatedTaxon->addCurator($curator);
+
+        $curatedFieldObservation = ObservationFactory::createFieldObservation();
+        $curatedFieldObservation->observation->taxon()->associate($curatedTaxon)->save();
+        $curatedFieldObservation->delete();
+
+        $unrelatedTaxon = Taxon::factory()->create();
+        $unrelatedFieldObservation = ObservationFactory::createFieldObservation();
+        $unrelatedFieldObservation->observation->taxon()->associate($unrelatedTaxon)->save();
+        $unrelatedFieldObservation->delete();
+
+        $timedCountOutsideCuratorship = $this->makeTimedCount(User::factory()->create());
+        $timedCountOutsideCuratorship->delete();
+
+        $response = $this->actingAs($curator)->get('/admin/deleted-observations');
+
+        $response->assertOk();
+
+        $response->assertViewHas('fieldObservations', function ($paginator) use ($curatedFieldObservation, $unrelatedFieldObservation) {
+            $ids = $paginator->pluck('id');
+
+            return $ids->contains($curatedFieldObservation->id) && ! $ids->contains($unrelatedFieldObservation->id);
+        });
+
+        $response->assertViewHas('timedCountObservations', function ($paginator) use ($timedCountOutsideCuratorship) {
+            return ! $paginator->pluck('id')->contains($timedCountOutsideCuratorship->id);
+        });
+    }
+
+    #[Test]
+    public function admin_sees_all_deleted_observations(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $admin = User::factory()->create()->assignRoles('admin');
+
+        $fieldObservation = ObservationFactory::createFieldObservation();
+        $fieldObservation->delete();
+
+        $timedCount = $this->makeTimedCount(User::factory()->create());
+        $timedCount->delete();
+
+        $response = $this->actingAs($admin)->get('/admin/deleted-observations');
+
+        $response->assertOk();
+
+        $response->assertViewHas('fieldObservations', function ($paginator) use ($fieldObservation) {
+            return $paginator->pluck('id')->contains($fieldObservation->id);
+        });
+
+        $response->assertViewHas('timedCountObservations', function ($paginator) use ($timedCount) {
+            return $paginator->pluck('id')->contains($timedCount->id);
+        });
+    }
 }

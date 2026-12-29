@@ -80,6 +80,9 @@ class ViewServiceProvider extends ServiceProvider
                             ['list', \App\FieldObservation::class],
                             'curator.unidentifiable-observations.index',
                             trans('navigation.unidentifiable_observations')
+                        )->route(
+                            'admin.deleted-observations.index',
+                            trans('navigation.deleted_observations')
                         )->setActiveClass('is-active')
                         ->setActiveClassOnLink()
                         ->setActiveFromRequest()
@@ -96,10 +99,6 @@ class ViewServiceProvider extends ServiceProvider
                             auth()->user()->hasRole('admin'),
                             'admin.timed-count-observations.index',
                             trans('navigation.all_timed_count_observations')
-                        )->routeIf(
-                            auth()->user()->hasRole('admin'),
-                            'admin.deleted-observations.index',
-                            trans('navigation.deleted_observations')
                         )->route(
                             'admin.literature-observations.index',
                             trans('navigation.literature_observations')
