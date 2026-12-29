@@ -34,8 +34,8 @@
             <div class="buttons">
               <button
                 type="button"
-                class="button is-outlined"
-                :class="[showColumnsSelection ? 'is-primary' : '']"
+                class="button"
+                :class="[showColumnsSelection ? 'is-primary is-outlined' : '']"
                 @click="toggleColumns"
                 v-if="!importing"
               >{{ trans('labels.imports.choose_columns') }}</button>

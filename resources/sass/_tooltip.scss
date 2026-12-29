@@ -4,12 +4,12 @@
   z-index: 889;
 
   .tooltip-inner {
-    background: $primary;
+    background: var(--bulma-primary);
     max-width: 300px;
-    color: $white;
+    color: var(--bulma-white);
     font-size: 0.85rem;
-    font-weight: $weight-normal;
-    border-radius: $radius-large;
+    font-weight: var(--bulma-weight-normal);
+    border-radius: var(--bulma-radius-large);
     padding: 5px 10px 4px;
     display: flex-block;
     text-align: center;
@@ -22,7 +22,7 @@
     border-style: solid;
     position: absolute;
     margin: 5px;
-    border-color: $primary;
+    border-color: var(--bulma-primary);
   }
 
   &[x-placement^="top"] {

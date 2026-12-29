@@ -1,12 +1,14 @@
-$sidebar-shadow: -2px 0 3px rgba($black, 0.1) !default
-$sidebar-divider: 1px solid $grey-lighter !default
+@use "bulma/sass/utilities/mixins" as m
+
+$sidebar-shadow: -2px 0 3px rgba(0, 0, 0, 0.1) !default
+$sidebar-divider: 1px solid var(--bulma-border) !default
 $sidebar-z: 19 !default
 
 .sidebar
   display: flex
   flex-direction: column
-  background-color: $white
-  color: $grey-darker
+  background-color: var(--bulma-scheme-main)
+  color: var(--bulma-text-strong)
   max-width: calc( 100% - 50px )
   position: fixed
   top: 0
@@ -17,31 +19,31 @@ $sidebar-z: 19 !default
   backface-visibility: hidden
   perspective: 1000
   will-change: transform
-  +mobile
+  @include m.mobile
     width: 100%
     right: -100%
-  +tablet
+  @include m.tablet
     width: 50%
     right: -50%
-  +desktop
+  @include m.desktop
     width: 35%
     right: -35%
-  +widescreen
+  @include m.widescreen
     width: 30%
     right: -30%
-  +fullhd
+  @include m.fullhd
     width: 25%
     right: -25%
   &.is-left
-    +mobile
+    @include m.mobile
       left: -100%
-    +tablet
+    @include m.tablet
       left: -50%
-    +desktop
+    @include m.desktop
       left: -35%
-    +widescreen
+    @include m.widescreen
       left: -30%
-    +fullhd
+    @include m.fullhd
       left: -25%
   &.is-active
     right: 0
@@ -78,7 +80,7 @@ $sidebar-z: 19 !default
   align-items: center
   padding: 0 1rem
   min-height: 4rem
-  background-color: $white
+  background-color: var(--bulma-scheme-main)
   border-top: $sidebar-divider
 
 .notification-list-enter,
