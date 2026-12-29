@@ -82,7 +82,7 @@ class StoreFieldObservation extends FormRequest
                 'nullable',
                 'array',
                 'max:'.config('biologer.photos_per_observation'),
-                Rule::requiredIf($this->hasmicrophotographiesType()),
+                Rule::requiredIf($this->hasmicrophotographiesType('microphotography')),
             ],
             'microphotographies.*.path' => ['required_with:microphotographies', 'string'],
             'microphotographies.*.crop' => ['nullable', 'array'],
@@ -105,11 +105,12 @@ class StoreFieldObservation extends FormRequest
      *
      * @return bool
      */
-    protected function hasmicrophotographiesType()
+    protected function hasmicrophotographiesType(string $slug): bool
     {
-        $typeId = optional(ObservationType::where('slug', 'microphotographies')->first())->id;
+        $typeId = ObservationType::where('slug', $slug)->value('id');
 
-        return $typeId && in_array($typeId, (array) $this->input('observation_types_ids', []));
+        return $typeId !== null
+            && in_array($typeId, (array) $this->input('observation_types_ids', []));
     }
 
     /**

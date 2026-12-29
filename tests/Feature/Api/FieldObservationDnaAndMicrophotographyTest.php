@@ -50,7 +50,13 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
 
     private function createAuthenticatedUser($data = [])
     {
-        return Passport::actingAs(User::factory()->create($data));
+        $user = User::factory()->create($data);
+
+        Passport::actingAs($user, [], 'api');
+
+        $this->assertAuthenticatedAs($user, 'api');
+
+        return $user;
     }
 
     #[Test]
@@ -87,7 +93,7 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
 
         $this->postJson('/api/field-observations', $this->validParams([
             'observation_types_ids' => [ObservationType::where('slug', 'microphotography')->first()->id],
-        ]))->assertJsonValidationErrors('microphotography');
+        ]))->assertJsonValidationErrors('microphotographies');
     }
 
     #[Test]
@@ -109,7 +115,7 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
         $this->postJson('/api/field-observations', $this->validParams([
             'observer' => 'John Doe',
             'observation_types_ids' => [ObservationType::where('slug', 'microphotography')->first()->id],
-            'microphotography' => [
+            'microphotographies' => [
                 [
                     'path' => 'test-image.jpg',
                 ],
@@ -122,7 +128,7 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
         $photo = Microphotography::latest()->first();
         $fieldObservation = FieldObservation::latest()->first();
 
-        $this->assertEquals("microphotography/{$photo->id}/test-image.jpg", $photo->path);
+        $this->assertEquals("microphotographies/{$photo->id}/test-image.jpg", $photo->path);
         $this->assertEquals('John Doe', $photo->author);
         $this->assertTrue($fieldObservation->microphotographies->contains($photo));
         $this->assertNotEmpty($photo->url);
@@ -141,7 +147,7 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
         $this->postJson('/api/field-observations', $this->validParams([
             'observer' => 'John Doe',
             'observation_types_ids' => [ObservationType::where('slug', 'microphotography')->first()->id],
-            'microphotography' => [
+            'microphotographies' => [
                 [
                     'path' => 'test-image.jpg',
                     'crop' => ['width' => 100, 'height' => 100, 'x' => 100, 'y' => 100],
@@ -179,7 +185,7 @@ final class FieldObservationDnaAndMicrophotographyTest extends TestCase
         $this->postJson('/api/field-observations', $this->validParams([
             'observer' => 'John Doe',
             'observation_types_ids' => [ObservationType::where('slug', 'microphotography')->first()->id],
-            'microphotography' => [
+            'microphotographies' => [
                 [
                     'path' => 'test-image.jpg',
                     'license' => ImageLicense::CC_BY_SA,
