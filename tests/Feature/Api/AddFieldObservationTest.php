@@ -67,7 +67,7 @@ final class AddFieldObservationTest extends TestCase
         $user->token()->client = Client::factory()->create([
             'name' => 'Test Client App',
             'secret' => 'test-secret',
-            'redirect' => 'http://localhost',
+            'redirect_uris' => ['http://localhost'],
         ]);
 
         return $user;
