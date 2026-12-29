@@ -1,0 +1,2 @@
+"use strict";(self.webpackChunk=self.webpackChunk||[]).push([[786],{6262(e,n){n.A=(e,n)=>{const o=e.__vccOpts||e;for(const[e,t]of n)o[e]=t;return o}},8786(e,n,o){o.r(n),o.d(n,{default:()=>c});var t=o(9726),r={class:"block"};const s={name:"nzTokenRevoked"};const c=(0,o(6262).A)(s,[["render",function(e,n,o,s,c,u){return(0,t.uX)(),(0,t.CE)("div",r,[(0,t.Lk)("h2",null,[(0,t.Lk)("strong",null,(0,t.v_)(e.trans("Your token has been revoked. Generate a new one to continue.")),1)])])}]])}}]);
+//# sourceMappingURL=ede4477cff1aa688.js.map

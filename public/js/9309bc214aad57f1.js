@@ -1,0 +1,2 @@
+"use strict";(self.webpackChunk=self.webpackChunk||[]).push([[38],{6262(e,n){n.A=(e,n)=>{const r=e.__vccOpts||e;for(const[e,s]of n)r[e]=s;return r}},9038(e,n,r){r.r(n),r.d(n,{default:()=>c});var s=r(9726),t={class:"block"};const o={name:"nzTokenExpired"};const c=(0,r(6262).A)(o,[["render",function(e,n,r,o,c,u){return(0,s.uX)(),(0,s.CE)("div",t,[(0,s.Lk)("h2",null,[(0,s.Lk)("strong",null,(0,s.v_)(e.trans("Your Token has expired. Please generate a new one.")),1)])])}]])}}]);
+//# sourceMappingURL=9309bc214aad57f1.js.map
