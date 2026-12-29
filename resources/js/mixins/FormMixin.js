@@ -125,23 +125,32 @@ export default {
       const dialog = this.$buefy.dialog.prompt({
         ...options,
         inputAttrs: {
-            placeholder: this.trans('Reason'),
-            required: true,
-            maxlength: 255
+          placeholder: this.trans('Reason'),
+          required: true,
+          maxlength: 255
         }
       })
 
-      // Custom localized validation for the prompt input.
       dialog.$nextTick(() => {
-        dialog.$refs.input.addEventListener('invalid', (e) => {
+        const input = dialog.$el?.querySelector?.('input')
+
+        if (!input) {
+          console.warn('Unable to find reason dialog input', dialog)
+          return
+        }
+
+        input.addEventListener('invalid', (e) => {
           e.target.setCustomValidity('')
 
           if (!e.target.validity.valid) {
-            e.target.setCustomValidity(this.trans('This field is required and can contain max 255 chars.'))
+            e.target.setCustomValidity(
+              this.trans('This field is required and can contain max 255 chars.')
+            )
           }
         })
 
-        dialog.$refs.input.addEventListener('input', (e) => {
+        input.addEventListener('input', (e) => {
+          e.target.setCustomValidity('')
           dialog.validationMessage = null
         })
       })
