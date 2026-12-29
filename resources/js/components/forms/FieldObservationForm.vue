@@ -155,9 +155,9 @@
 
       <template v-if="hasMicrophotographyType">
         <b-field
-          :label="trans('labels.field_observations.microphotography')"
+          :label="trans('labels.field_observations.microphotographies')"
           :error="form.errors.has('microphotography')"
-          :message="form.errors.has('microphotography') ? form.errors.first('microphotography') : (!form.microphotographies.length ? trans('labels.field_observations.microphotography_photo_required') : null)"
+          :message="form.errors.has('microphotography') ? form.errors.first('microphotography') : (!form.microphotographies.length ? trans('labels.field_observations.microphotographies_required') : null)"
         >
           <div class="columns">
             <div class="column is-one-third">

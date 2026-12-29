@@ -121,7 +121,7 @@ class StoreFieldObservation extends FormRequest
     public function messages()
     {
         return [
-            'microphotographies.required' => __('labels.field_observations.microphotographies_photo_required'),
+            'microphotographies.required' => __('labels.field_observations.microphotographies_required'),
         ];
     }
 
