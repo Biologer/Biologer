@@ -42,13 +42,13 @@
 
             {{-- COLUMN 2: Link to info.biologer.org --}}
             <div class="column is-one-third">
-                <div class="box has-background-info-light has-text-centered" style="height: 100%; padding: 2rem;">
+                <div class="box has-background-primary-light has-text-centered" style="height: 100%; padding: 2rem;">
                     <p class="is-size-6 mb-4">
                         {{ __('about.box_description') }}
                     </p>
                     <a
                         href="{{ $biologerOrgUrl }}"
-                        class="button is-info is-responsive is-fullwidth"
+                        class="button is-primary is-responsive is-fullwidth"
                         target="_blank"
                         rel="noopener noreferrer">
                         <span class="icon">

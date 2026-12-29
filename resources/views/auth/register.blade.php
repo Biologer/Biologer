@@ -5,7 +5,8 @@
     <div class="container is-fluid">
         <div class="navbar-brand justify-between">
             <a class="navbar-item" href="{{ url('/') }}">
-                <img src="{{ asset('img/logo.svg') }}" alt="{{ config('app.name') }}" class="navbar-logo">
+                <img src="{{ asset('img/logo.svg') }}" alt="{{ config('app.name') }}" class="navbar-logo navbar-logo-light">
+                <img src="{{ asset('img/logo_dark.svg') }}" alt="{{ config('app.name') }}" class="navbar-logo navbar-logo-dark">
             </a>
 
             <div class="navbar-item is-hidden-desktop">

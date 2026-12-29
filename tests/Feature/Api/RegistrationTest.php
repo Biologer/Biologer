@@ -22,11 +22,12 @@ final class RegistrationTest extends TestCase
     {
         parent::setUp();
 
-        $this->passwordClient = app(ClientRepository::class)->createPasswordGrantClient(
-            null,
-            'Test client',
-            url('/'),
-        );
+        $this->passwordClient = app(ClientRepository::class)
+            ->createPasswordGrantClient(
+                name: 'Test client',
+                provider: 'users',
+                confidential: true,
+            );
     }
 
     #[Test]
@@ -36,7 +37,7 @@ final class RegistrationTest extends TestCase
 
         $response = $this->postJson('/api/register', [
             'client_id' => $this->passwordClient->id,
-            'client_secret' => $this->passwordClient->secret,
+            'client_secret' => $this->passwordClient->plainSecret,
             'first_name' => 'Tester',
             'last_name' => 'Testerson',
             'data_license' => License::CC_BY_NC_SA,
@@ -98,23 +99,29 @@ final class RegistrationTest extends TestCase
     #[Test]
     public function cannot_use_client_that_is_not_password_client(): void
     {
-        $client = app(ClientRepository::class)->create(
-            null,
-            'Test client',
-            url('/'),
-        );
+        $client = app(ClientRepository::class)
+            ->createAuthorizationCodeGrantClient(
+                name: 'Test client',
+                redirectUris: [url('/')],
+                confidential: true,
+            );
 
         $this->postJson('/api/register', [
             'client_id' => $client->id,
-            'client_secret' => $client->secret,
+            'client_secret' => $client->plainSecret,
             'first_name' => 'Tester',
             'last_name' => 'Testerson',
             'data_license' => License::CC_BY_NC_SA,
             'image_license' => ImageLicense::CC_BY_NC_SA,
             'email' => 'test@example.com',
             'password' => 'supersecret',
-        ])->assertJsonValidationErrors('client_id');
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('client_id')
+            ->assertJsonMissingValidationErrors('client_secret');
 
-        $this->assertFalse(User::where('email', 'test@example.com')->exists());
+        $this->assertFalse(
+            User::where('email', 'test@example.com')->exists()
+        );
     }
 }

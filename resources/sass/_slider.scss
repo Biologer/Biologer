@@ -1,3 +1,4 @@
+@use "bulma/sass/utilities/mixins" as m;
 .slider {
     img {
         vertical-align: middle;
@@ -33,7 +34,7 @@
         bottom: 0;
         width: 100%;
         padding: 1rem;
-        background-color: rgba($white, .75);
+        background-color: rgba(255, 255, 255, .75);
         text-align: center;
     }
     /* Next & previous buttons */
@@ -61,7 +62,7 @@
     .next:hover,
     .prev:hover {
         background-color: rgba(0,0,0,0.8);
-        color: $white;
+        color: #fff;
     }
 
     /* The dots/bullets/indicators */
@@ -109,7 +110,7 @@
                 height: 100%;
                 top: 0;
                 left: 0;
-                background-color: rgba($white, .75);
+                background-color: rgba(255, 255, 255, .75);
             }
 
             &.active .inner-shadow {
@@ -169,7 +170,7 @@
         }
     }
 }
-@include tablet() {
+@include m.tablet {
     .slider {
         .slide {
             min-height: 400px;
@@ -193,7 +194,7 @@
         }
     }
 }
-@include desktop() {
+@include m.desktop {
     .slider {
         .slide {
             min-height: 500px;

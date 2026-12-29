@@ -1,13 +1,13 @@
-$divider-background-color: $grey-lighter !default
-$divider-font-size: $size-7 !default
-$divider-color: $grey-light !default
+$divider-background-color: var(--bulma-border) !default
+$divider-font-size: var(--bulma-size-7) !default
+$divider-color: var(--bulma-text-weak) !default
 
 .is-divider, .is-divider-vertical
   display: block
   position: relative
 
 .is-divider[data-content]::after, .is-divider-vertical[data-content]::after
-  background: $white
+  background: var(--bulma-scheme-main)
   color: $divider-color
   content: attr(data-content)
   display: inline-block

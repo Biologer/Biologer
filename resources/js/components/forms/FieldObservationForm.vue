@@ -155,21 +155,21 @@
 
       <template v-if="hasMicrophotographyType">
         <b-field
-          :label="trans('labels.field_observations.microphotography_photos')"
-          :error="form.errors.has('microphotography_photos')"
-          :message="form.errors.has('microphotography_photos') ? form.errors.first('microphotography_photos') : (!form.microphotography_photos.length ? trans('labels.field_observations.microphotography_photo_required') : null)"
+          :label="trans('labels.field_observations.microphotographies')"
+          :error="form.errors.has('microphotography')"
+          :message="form.errors.has('microphotography') ? form.errors.first('microphotography') : (!form.microphotographies.length ? trans('labels.field_observations.microphotographies_required') : null)"
         >
           <div class="columns">
             <div class="column is-one-third">
               <nz-photo-upload
-                :image-url="getMicrophotographyPhotoAttribute(0, 'url')"
-                :image-path="getMicrophotographyPhotoAttribute(0, 'path')"
-                :image-license="getMicrophotographyPhotoAttribute(0, 'license')"
+                :image-url="getMicrophotographyAttribute(0, 'url')"
+                :image-path="getMicrophotographyAttribute(0, 'path')"
+                :image-license="getMicrophotographyAttribute(0, 'license')"
                 :licenses="imageLicenses"
                 :text="trans('labels.field_observations.upload')"
-                @uploaded="onMicrophotographyPhotoUploaded"
-                @removed="onMicrophotographyPhotoRemoved"
-                @cropped="onMicrophotographyPhotoCropped"
+                @uploaded="onMicrophotographyUploaded"
+                @removed="onMicrophotographyRemoved"
+                @cropped="onMicrophotographyCropped"
                 @license-changed="onMicrophotographyLicenseChanged(0, $event)"
                 :errors="form.errors"
                 ref="microphotographyUpload-1"
@@ -178,14 +178,14 @@
 
             <div class="column is-one-third">
               <nz-photo-upload
-                :image-url="getMicrophotographyPhotoAttribute(1, 'url')"
-                :image-path="getMicrophotographyPhotoAttribute(1, 'path')"
-                :image-license="getMicrophotographyPhotoAttribute(1, 'license')"
+                :image-url="getMicrophotographyAttribute(1, 'url')"
+                :image-path="getMicrophotographyAttribute(1, 'path')"
+                :image-license="getMicrophotographyAttribute(1, 'license')"
                 :licenses="imageLicenses"
                 :text="trans('labels.field_observations.upload')"
-                @uploaded="onMicrophotographyPhotoUploaded"
-                @removed="onMicrophotographyPhotoRemoved"
-                @cropped="onMicrophotographyPhotoCropped"
+                @uploaded="onMicrophotographyUploaded"
+                @removed="onMicrophotographyRemoved"
+                @cropped="onMicrophotographyCropped"
                 @license-changed="onMicrophotographyLicenseChanged(1, $event)"
                 :errors="form.errors"
                 ref="microphotographyUpload-2"
@@ -194,14 +194,14 @@
 
             <div class="column is-one-third">
               <nz-photo-upload
-                :image-url="getMicrophotographyPhotoAttribute(2, 'url')"
-                :image-path="getMicrophotographyPhotoAttribute(2, 'path')"
-                :image-license="getMicrophotographyPhotoAttribute(2, 'license')"
+                :image-url="getMicrophotographyAttribute(2, 'url')"
+                :image-path="getMicrophotographyAttribute(2, 'path')"
+                :image-license="getMicrophotographyAttribute(2, 'license')"
                 :licenses="imageLicenses"
                 :text="trans('labels.field_observations.upload')"
-                @uploaded="onMicrophotographyPhotoUploaded"
-                @removed="onMicrophotographyPhotoRemoved"
-                @cropped="onMicrophotographyPhotoCropped"
+                @uploaded="onMicrophotographyUploaded"
+                @removed="onMicrophotographyRemoved"
+                @cropped="onMicrophotographyCropped"
                 @license-changed="onMicrophotographyLicenseChanged(2, $event)"
                 :errors="form.errors"
                 ref="microphotographyUpload-3"
@@ -499,7 +499,7 @@ export default {
           atlas_code: null,
           dna_sequence: null,
           dna_link: null,
-          microphotography_photos: [],
+          microphotographies: [],
         }
       }
     },
@@ -630,7 +630,7 @@ export default {
       })
 
       // Same for microphotography photos.
-      ;(observation.microphotography_photos || []).forEach(photo => {
+      ;(observation.microphotographies || []).forEach(photo => {
         photo.crop = null
       })
 
@@ -942,8 +942,8 @@ export default {
      *
      * @param {Object} image
      */
-    onMicrophotographyPhotoUploaded(image) {
-      this.form.microphotography_photos.push({
+    onMicrophotographyUploaded(image) {
+      this.form.microphotographies.push({
         path: image.path,
         crop: image.crop,
         license: image.license
@@ -955,8 +955,8 @@ export default {
      *
      * @param {Object} image
      */
-    onMicrophotographyPhotoRemoved(image) {
-      _remove(this.form.microphotography_photos, { path: image.path })
+    onMicrophotographyRemoved(image) {
+      _remove(this.form.microphotographies, { path: image.path })
     },
 
     /**
@@ -964,15 +964,15 @@ export default {
      *
      * @param {Object} croppedImage
      */
-    onMicrophotographyPhotoCropped(croppedImage) {
-      const photoIndex = _findIndex(this.form.microphotography_photos, { path: croppedImage.path })
+    onMicrophotographyCropped(croppedImage) {
+      const photoIndex = _findIndex(this.form.microphotographies, { path: croppedImage.path })
 
       if (photoIndex >= 0) {
-        const photo = _cloneDeep(this.form.microphotography_photos[photoIndex])
+        const photo = _cloneDeep(this.form.microphotographies[photoIndex])
 
         photo.crop = croppedImage.crop
 
-        this.form.microphotography_photos.splice(photoIndex, 1, photo)
+        this.form.microphotographies.splice(photoIndex, 1, photo)
       }
     },
 
@@ -983,11 +983,11 @@ export default {
      * @param {Number} license
      */
     onMicrophotographyLicenseChanged(photoIndex, license) {
-      const photo = _cloneDeep(this.form.microphotography_photos[photoIndex])
+      const photo = _cloneDeep(this.form.microphotographies[photoIndex])
 
       photo.license = license
 
-      this.form.microphotography_photos[photoIndex] = photo
+      this.form.microphotographies[photoIndex] = photo
     },
 
     /**
@@ -997,11 +997,11 @@ export default {
      * @param  {String} [attribute='url']
      * @return {String}
      */
-    getMicrophotographyPhotoAttribute(photoIndex = 0, attribute = 'url') {
-      let value = _get(this.observation, `microphotography_photos.${photoIndex}.${attribute}`, '')
+    getMicrophotographyAttribute(photoIndex = 0, attribute = 'url') {
+      let value = _get(this.observation, `microphotographies.${photoIndex}.${attribute}`, '')
 
       if (attribute === 'url' && value) {
-        const updated = dayjs(_get(this.observation, `microphotography_photos.${photoIndex}.updated_at`, null))
+        const updated = dayjs(_get(this.observation, `microphotographies.${photoIndex}.updated_at`, null))
 
         value += updated.isValid() ? `?v=${updated.unix()}` : ''
       }
