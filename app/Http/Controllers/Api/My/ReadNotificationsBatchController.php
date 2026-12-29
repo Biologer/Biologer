@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\My;
 
-use App\Services\FirebaseV1;
+use App\Jobs\SendNotificationsReadEvent;
 use Illuminate\Http\Request;
 
 class ReadNotificationsBatchController
@@ -32,25 +32,12 @@ class ReadNotificationsBatchController
         // Mark notifications as read
         $count = $query->update(['read_at' => now()]);
 
-        // Send FCM notification(s)
+        // Notify the user's devices (one FCM message per chunk of IDs)
         if ($count > 0) {
-            if ($all) {
-                // If all were marked as read, broadcast a generic "all read" event
-                FirebaseV1::sendToUser(
-                    $user->id,
-                    'notification_read',
-                    ['notification_id' => 'all']
-                );
-            } else {
-                // Otherwise, broadcast each individually
-                foreach ($ids as $notificationId) {
-                    FirebaseV1::sendToUser(
-                        $user->id,
-                        'notification_read',
-                        ['notification_id' => (string) $notificationId]
-                    );
-                }
-            }
+            SendNotificationsReadEvent::dispatch(
+                $user->id,
+                $all ? null : array_map('strval', $ids)
+            );
         }
 
         return [
