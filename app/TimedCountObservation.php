@@ -147,6 +147,40 @@ class TimedCountObservation extends Model implements FlatArrayable
     }
 
     /**
+     * Check if the given user can restore this soft deleted timed count
+     * observation.
+     *
+     * Owners can restore their own timed counts; curators (editors) can
+     * restore timed counts of the taxa they curate; admins can restore
+     * anything. Mirrors the delete policy.
+     *
+     * @param  \App\User  $user
+     * @return bool
+     */
+    public function canBeRestoredBy(User $user)
+    {
+        return $this->isCreatedBy($user)
+            || $user->hasRole('admin')
+            || ($this->viewGroup && $this->viewGroup->allTaxa()->curatedBy($user)->exists());
+    }
+
+    /**
+     * Scope the query to timed count observations that can be restored by
+     * the given curator, i.e. timed counts of the taxa they curate. Used
+     * to limit the deleted observations list shown to curators.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  \App\User  $user
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeRestorableByCurator($query, User $user)
+    {
+        return $query->whereHas('viewGroup.allTaxa', function ($taxa) use ($user) {
+            return $taxa->curatedBy($user);
+        });
+    }
+
+    /**
      * List of fields that field observations can be sorted by.
      *
      * @return array

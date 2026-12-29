@@ -104,7 +104,7 @@ class ObservationDeleted extends Notification implements ShouldQueue
             ->line($this->message())
             ->action(
                 trans('notifications.observations.action'),
-                route('contributor.index')
+                route('contributor.deleted-observations.index')
             );
     }
 
@@ -119,7 +119,7 @@ class ObservationDeleted extends Notification implements ShouldQueue
         return [
             'message' => $this->message(),
             'actionText' => trans('notifications.observations.action'),
-            'actionUrl' => route('contributor.index'),
+            'actionUrl' => route('contributor.deleted-observations.index'),
         ];
     }
 

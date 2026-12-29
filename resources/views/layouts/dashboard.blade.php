@@ -63,12 +63,6 @@
                                 </a>
                             @endcan
 
-                            @if (auth()->user()->hasRole('admin'))
-                                <a href="{{ route('admin.deleted-observations.index') }}" class="navbar-item" title="{{ __('navigation.deleted_observations') }}">
-                                    @include('components.icon', ['icon' => 'trash'])
-                                </a>
-                            @endif
-
                             <a class="navbar-item" @click="navbar.toggleSidebar" title="{{ __('navigation.notifications') }}">
                                 <span
                                     class="is-badge-danger is-badge-extra-small"

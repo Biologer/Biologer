@@ -16,6 +16,7 @@ use App\Http\Controllers\AnnouncementsController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\CitationController;
 use App\Http\Controllers\Contributor\DashboardController;
+use App\Http\Controllers\Contributor\DeletedObservationsController;
 use App\Http\Controllers\Contributor\FieldObservationsController;
 use App\Http\Controllers\Contributor\FieldObservationsImportController;
 use App\Http\Controllers\Contributor\PublicFieldObservationsController;
@@ -185,6 +186,12 @@ Route::group([
 
             Route::get('timed-count-observations/{timedCountObservation}', [TimedCountObservationsController::class, 'show'])
                 ->name('timed-count-observations.show');
+
+            Route::get('deleted-observations', [DeletedObservationsController::class, 'index'])
+                ->name('deleted-observations.index');
+
+            Route::post('deleted-observations/{type}/{id}/restore', [DeletedObservationsController::class, 'restore'])
+                ->name('deleted-observations.restore');
 
             // Transect count observations
 
@@ -361,11 +368,11 @@ Route::group([
                 ->name('timed-counts.field-observations');
 
             Route::get('deleted-observations', [AdminDeletedObservationsController::class, 'index'])
-                ->middleware('role:admin')
+                ->middleware('role:curator,admin')
                 ->name('deleted-observations.index');
 
             Route::post('deleted-observations/{type}/{id}/restore', [AdminDeletedObservationsController::class, 'restore'])
-                ->middleware('role:admin')
+                ->middleware('role:curator,admin')
                 ->name('deleted-observations.restore');
         });
     });

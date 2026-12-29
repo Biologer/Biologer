@@ -91,6 +91,73 @@ class TransectCountObservation extends Model implements FlatArrayable
     }
 
     /**
+     * Check if the given user can restore this soft deleted transect
+     * count observation.
+     *
+     * Owners can restore their own transect counts; curators (editors)
+     * can restore transect counts that belong to the taxa they curate,
+     * i.e. transect counts whose sections have visits in a view group
+     * with taxa curated by the user; admins can restore anything.
+     *
+     * @param  \App\User  $user
+     * @return bool
+     */
+    public function canBeRestoredBy(User $user)
+    {
+        return $this->isCreatedBy($user)
+            || $user->hasRole('admin')
+            || $this->shouldVisitBeCuratedBy($user);
+    }
+
+    /**
+     * Check if any of the transect's section visits belongs to a view
+     * group with taxa curated by the given user.
+     *
+     * @param  \App\User  $user
+     * @return bool
+     */
+    protected function shouldVisitBeCuratedBy(User $user)
+    {
+        return $user->hasRole('curator')
+            && $this->transectVisits()
+                ->whereHas('viewGroup.allTaxa', function ($taxa) use ($user) {
+                    return $taxa->curatedBy($user);
+                })
+                ->exists();
+    }
+
+    /**
+     * All visits that belong to the sections of this transect count.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\hasMany
+     */
+    public function transectVisits()
+    {
+        return $this->hasManyThrough(
+            TransectVisit::class,
+            TransectSection::class,
+            'transect_count_observation_id',
+            'transect_section_id'
+        );
+    }
+
+    /**
+     * Scope the query to transect count observations that can be restored
+     * by the given curator, i.e. transect counts of the taxa they curate.
+     * Used to limit the deleted observations list shown to curators.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  \App\User  $user
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeRestorableByCurator($query, User $user)
+    {
+        return $query->whereHas('transectVisits.viewGroup.allTaxa', function ($taxa) use ($user) {
+            return $taxa->curatedBy($user);
+        });
+    }
+
+    /**
      * List of fields that field observations can be sorted by.
      *
      * @return array

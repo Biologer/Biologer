@@ -22,12 +22,14 @@
                         <td>{{ optional(optional($fieldObservation->observation)->creator)->full_name ?? '-' }}</td>
                         <td>{{ $fieldObservation->deleted_at }}</td>
                         <td>
-                            <form action="{{ route('admin.deleted-observations.restore', ['field_observation', $fieldObservation->id]) }}" method="POST">
-                                @csrf
-                                <button type="submit" class="button is-small is-primary" title="{{ __('buttons.restore') }}">
-                                    @include('components.icon', ['icon' => 'undo'])
-                                </button>
-                            </form>
+                            @if ($fieldObservation->canBeRestoredBy(auth()->user()))
+                                <form action="{{ route('admin.deleted-observations.restore', ['field_observation', $fieldObservation->id]) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="button is-small is-primary" title="{{ __('buttons.restore') }}">
+                                        @include('components.icon', ['icon' => 'undo'])
+                                    </button>
+                                </form>
+                            @endif
                         </td>
                     </tr>
                 @empty
@@ -60,12 +62,14 @@
                         <td>{{ optional($timedCountObservation->creator)->full_name ?? '-' }}</td>
                         <td>{{ $timedCountObservation->deleted_at }}</td>
                         <td>
-                            <form action="{{ route('admin.deleted-observations.restore', ['timed_count', $timedCountObservation->id]) }}" method="POST">
-                                @csrf
-                                <button type="submit" class="button is-small is-primary" title="{{ __('buttons.restore') }}">
-                                    @include('components.icon', ['icon' => 'undo'])
-                                </button>
-                            </form>
+                            @if ($timedCountObservation->canBeRestoredBy(auth()->user()))
+                                <form action="{{ route('admin.deleted-observations.restore', ['timed_count', $timedCountObservation->id]) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="button is-small is-primary" title="{{ __('buttons.restore') }}">
+                                        @include('components.icon', ['icon' => 'undo'])
+                                    </button>
+                                </form>
+                            @endif
                         </td>
                     </tr>
                 @empty
@@ -98,12 +102,14 @@
                         <td>{{ optional($transectCountObservation->creator)->full_name ?? '-' }}</td>
                         <td>{{ $transectCountObservation->deleted_at }}</td>
                         <td>
-                            <form action="{{ route('admin.deleted-observations.restore', ['transect_count', $transectCountObservation->id]) }}" method="POST">
-                                @csrf
-                                <button type="submit" class="button is-small is-primary" title="{{ __('buttons.restore') }}">
-                                    @include('components.icon', ['icon' => 'undo'])
-                                </button>
-                            </form>
+                            @if ($transectCountObservation->canBeRestoredBy(auth()->user()))
+                                <form action="{{ route('admin.deleted-observations.restore', ['transect_count', $transectCountObservation->id]) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="button is-small is-primary" title="{{ __('buttons.restore') }}">
+                                        @include('components.icon', ['icon' => 'undo'])
+                                    </button>
+                                </form>
+                            @endif
                         </td>
                     </tr>
                 @empty

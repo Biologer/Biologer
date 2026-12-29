@@ -583,6 +583,42 @@ class FieldObservation extends Model implements FlatArrayable
     }
 
     /**
+     * Check if the given user can restore this soft deleted observation.
+     *
+     * Owners can restore their own observations; curators (editors) can
+     * restore observations of the taxa they curate; admins can restore
+     * anything. Mirrors the delete policy.
+     *
+     * @param  \App\User  $user
+     * @return bool
+     */
+    public function canBeRestoredBy(User $user)
+    {
+        return $this->isCreatedBy($user)
+            || $user->hasRole('admin')
+            || ($user->hasRole('curator') && $this->shouldBeCuratedBy($user, false));
+    }
+
+    /**
+     * Scope the query to observations that can be restored by the given
+     * curator, i.e. observations of the taxa they curate. Used to limit
+     * the deleted observations list shown to curators.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  \App\User  $user
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeRestorableByCurator($query, User $user)
+    {
+        return $query->whereHas('observation', function ($observation) use ($user) {
+            return $observation->doesntHave('taxon')
+                ->orWhereHas('taxon', function ($taxon) use ($user) {
+                    return $taxon->curatedBy($user);
+                });
+        });
+    }
+
+    /**
      * Get observer's name.
      *
      * @return string

@@ -26,24 +26,57 @@ class DeletedObservationsController
      *
      * Deleted records remain in the database for the retention period,
      * so administrators can review and restore them if the deletion was
-     * made in error.
+     * made in error. Curators only see and restore observations of the
+     * taxa they curate, consistent with the rest of the app; admins see
+     * everything.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\View\View
      */
-    public function index()
+    public function index(Request $request)
     {
+        $user = $request->user();
+
         $fieldObservations = FieldObservation::onlyTrashed()
             ->with('observation.taxon')
+            ->when(! $user->hasRole('admin'), function ($query) use ($user) {
+                return $query->where(function ($query) use ($user) {
+                    return $query->whereHas('observation', function ($observation) use ($user) {
+                        return $observation->createdBy($user);
+                    })->orWhereHas('observation', function ($observation) use ($user) {
+                        return $observation->doesntHave('taxon')
+                            ->orWhereHas('taxon', function ($taxon) use ($user) {
+                                return $taxon->curatedBy($user);
+                            });
+                    });
+                });
+            })
             ->latest('deleted_at')
             ->paginate(25);
 
         $timedCountObservations = TimedCountObservation::onlyTrashed()
             ->with('creator')
+            ->when(! $user->hasRole('admin'), function ($query) use ($user) {
+                return $query->where(function ($query) use ($user) {
+                    return $query->createdBy($user)
+                        ->orWhereHas('viewGroup.allTaxa', function ($taxa) use ($user) {
+                            return $taxa->curatedBy($user);
+                        });
+                });
+            })
             ->latest('deleted_at')
             ->paginate(25);
 
         $transectCountObservations = TransectCountObservation::onlyTrashed()
             ->with('creator')
+            ->when(! $user->hasRole('admin'), function ($query) use ($user) {
+                return $query->where(function ($query) use ($user) {
+                    return $query->createdBy($user)
+                        ->orWhereHas('transectVisits.viewGroup.allTaxa', function ($taxa) use ($user) {
+                            return $taxa->curatedBy($user);
+                        });
+                });
+            })
             ->latest('deleted_at')
             ->paginate(25);
 
@@ -56,6 +89,9 @@ class DeletedObservationsController
 
     /**
      * Restore a deleted observation.
+     *
+     * Admins can restore anything; curators can only restore observations
+     * of the taxa they curate, consistent with the rest of the app.
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  string  $type
@@ -77,6 +113,11 @@ class DeletedObservationsController
         $modelClass = $this->modelClasses[$type];
 
         $record = $modelClass::onlyTrashed()->findOrFail($id);
+
+        // Curators can only restore observations within their curatorship,
+        // admins can restore anything.
+        abort_unless($record->canBeRestoredBy($request->user()), 403);
+
         $record->restore();
 
         activity()->performedOn($record)->causedBy($request->user())->log('restored');
