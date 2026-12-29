@@ -8,11 +8,12 @@ use App\Contracts\FlatArrayable;
 use App\Filters\Filterable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Models\Activity;
 
 class TimedCountObservation extends Model implements FlatArrayable
 {
-    use CanMemoize, Filterable, MappedSorting;
+    use CanMemoize, Filterable, MappedSorting, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -250,8 +251,16 @@ class TimedCountObservation extends Model implements FlatArrayable
         parent::boot();
 
         static::deleting(function ($model) {
+            if ($model->isForceDeleting()) {
+                $model->fieldObservations()->withTrashed()->get()->each(function ($fieldObservation) {
+                    $fieldObservation->forceDelete();
+                });
+                $model->activity()->delete();
+
+                return;
+            }
+
             $model->fieldObservations()->delete();
-            $model->activity()->delete();
         });
     }
 }

@@ -63,30 +63,34 @@ class DeleteUserData implements ShouldQueue
         });
 
         if ($this->deleteObservations) {
-            FieldObservation::with('observation.photos')->whereHas('observation', function ($q) use ($user) {
+            // All deletions below are forced (permanent), because a GDPR
+            // erasure request must actually remove the data. The model hooks
+            // cascade on a forced delete: field observations take their
+            // observation rows, photos (including the physical files), the
+            // activity log and the microphotography photos with them; timed
+            // counts force delete their child field observations one by one.
+            FieldObservation::with('observation')->whereHas('observation', function ($q) use ($user) {
                 $q->where('created_by_id', $user->id);
             })->each(function ($fieldObservation) {
-                $fieldObservation->delete();
+                $fieldObservation->forceDelete();
             });
 
             TimedCountObservation::where('created_by_id', $user->id)->each(function ($timedCount) {
-                $timedCount->fieldObservations->each(function ($fieldObservation) {
-                    $fieldObservation->delete();
-                });
-                $timedCount->delete();
+                $timedCount->forceDelete();
             });
 
             TransectCountObservation::where('created_by_id', $user->id)->each(function ($transectCount) {
-                $transectCount->delete();
+                $transectCount->forceDelete();
             });
 
+            // Transect visits are deleted permanently; their hook force
+            // deletes the child field observations.
             TransectVisit::where('created_by_id', $user->id)->each(function ($transectVisit) {
-                $transectVisit->fieldObsevations->each(function ($fieldObservation) {
-                    $fieldObservation->delete();
-                });
                 $transectVisit->delete();
             });
 
+            // Any remaining observations created by the user that are not
+            // attached to a field observation (cascades to photos and files).
             Observation::where('created_by_id', $user->id)->each(function ($observation) {
                 $observation->delete();
             });

@@ -21,6 +21,7 @@ class FieldObservationResource extends JsonResource
         $fieldObservation['observed_by'] = ObscuredUserResource::make($this->observedBy);
         $fieldObservation['identified_by'] = ObscuredUserResource::make($this->identifiedBy);
         $fieldObservation['activity'] = ActivityResource::collection($this->activity);
+        $fieldObservation['deleted'] = $this->trashed();
 
         return $fieldObservation;
     }

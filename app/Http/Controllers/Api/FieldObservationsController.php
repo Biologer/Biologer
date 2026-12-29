@@ -6,10 +6,26 @@ use App\FieldObservation;
 use App\Http\Requests\StoreFieldObservation;
 use App\Http\Requests\UpdateFieldObservation;
 use App\Http\Resources\FieldObservationResource;
+use App\Services\ObservationDeletionService;
 use Illuminate\Http\Request;
 
 class FieldObservationsController
 {
+    /**
+     * @var \App\Services\ObservationDeletionService
+     */
+    protected $observationDeletionService;
+
+    /**
+     * Create a new controller instance.
+     *
+     * @param  \App\Services\ObservationDeletionService  $observationDeletionService
+     * @return void
+     */
+    public function __construct(ObservationDeletionService $observationDeletionService)
+    {
+        $this->observationDeletionService = $observationDeletionService;
+    }
     /**
      * Get field observations.
      *
@@ -64,12 +80,19 @@ class FieldObservationsController
     /**
      * Delete field observation.
      *
+     * The observation is soft deleted, so it remains in the database for
+     * the retention period and the deletion propagates to the clients
+     * through the regular sync.
+     *
      * @param  \App\FieldObservation  $fieldObservation
      * @return \Illuminate\Http\JsonResponse
      */
     public function destroy(FieldObservation $fieldObservation)
     {
-        $fieldObservation->delete();
+        $this->observationDeletionService->deleteFieldObservation(
+            $fieldObservation,
+            auth()->user()
+        );
 
         return response()->json(null, 204);
     }

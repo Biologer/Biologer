@@ -12,6 +12,7 @@
 <script>
 import ActivityFieldObservationApproved from './FieldObservationApproved'
 import ActivityFieldObservationCreated from './FieldObservationCreated'
+import ActivityFieldObservationDeleted from './FieldObservationDeleted'
 import ActivityFieldObservationMarkedUnidentifiable from './FieldObservationMarkedUnidentifiable'
 import ActivityFieldObservationMovedToPending from './FieldObservationMovedToPending'
 import ActivityFieldObservationUpdated from './FieldObservationUpdated'
@@ -22,6 +23,7 @@ export default {
   components: {
     [ActivityFieldObservationApproved.name]: ActivityFieldObservationApproved,
     [ActivityFieldObservationCreated.name]: ActivityFieldObservationCreated,
+    [ActivityFieldObservationDeleted.name]: ActivityFieldObservationDeleted,
     [ActivityFieldObservationMarkedUnidentifiable.name]: ActivityFieldObservationMarkedUnidentifiable,
     [ActivityFieldObservationMovedToPending.name]: ActivityFieldObservationMovedToPending,
     [ActivityFieldObservationUpdated.name]: ActivityFieldObservationUpdated

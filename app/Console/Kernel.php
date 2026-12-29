@@ -31,6 +31,10 @@ class Kernel extends ConsoleKernel
         $schedule->command('uploads:clean')->dailyAt('03:00');
         $schedule->command('photos:watermark')->dailyAt('04:00');
 
+        // Permanently remove observations that have been soft deleted
+        // longer than the retention period (2 years by default).
+        $schedule->command('observations:purge')->weeklyOn(0, '02:30');
+
         $schedule->call(function () {
             PublicationAttachment::deleteOldUnattached();
         })->dailyAt('03:05');

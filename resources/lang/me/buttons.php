@@ -10,6 +10,7 @@ return [
     'view' => 'Pogledaj',
     'edit' => 'Izmjeni',
     'delete' => 'Obriši',
+    'restore' => 'Vrati',
     'approve' => 'Odobri',
     'unidentifiable' => 'Nije moguće identifikovati',
     'mark_unidentifiable' => 'Označi da nije moguća identifikacija',

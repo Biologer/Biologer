@@ -96,6 +96,34 @@
                 </tr>
 
                 <tr>
+                    <th>{{ __('labels.preferences.notifications.observation_deleted') }}</th>
+
+                    <td>
+                        <label class="b-checkbox checkbox">
+                            <input
+                                type="checkbox"
+                                name="observation_deleted[database]"
+                                value="1"
+                                {{ old('observation_deleted.database', $user->settings()->get('notifications.observation_deleted.database')) ? 'checked' : '' }}
+                            >
+                            <span class="check"></span>
+                        </label>
+                    </td>
+
+                    <td>
+                        <label class="b-checkbox checkbox">
+                            <input
+                                type="checkbox"
+                                name="observation_deleted[mail]"
+                                value="1"
+                                {{ old('observation_deleted.mail', $user->settings()->get('notifications.observation_deleted.mail')) ? 'checked' : '' }}
+                            >
+                            <span class="check"></span>
+                        </label>
+                    </td>
+                </tr>
+
+                <tr>
                     <th>{{ __('labels.preferences.notifications.field_observation_moved_to_pending') }}</th>
 
                     <td>

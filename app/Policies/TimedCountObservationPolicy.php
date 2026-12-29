@@ -60,13 +60,20 @@ class TimedCountObservationPolicy
     /**
      * Determine whether the user can delete the timed count observation.
      *
+     * Owners can delete their own timed counts; curators (editors) can
+     * delete timed counts of the taxa they curate; admins can delete
+     * anything. Deletions are soft, so they can be restored within the
+     * retention period.
+     *
      * @param  \App\User  $user
      * @param  \App\TimedCountObservation  $timedCountObservation
      * @return mixed
      */
     public function delete(User $user, TimedCountObservation $timedCountObservation)
     {
-        return $timedCountObservation->isCreatedBy($user) || $user->hasRole('admin');
+        return $timedCountObservation->isCreatedBy($user)
+            || $this->isCurator($user, $timedCountObservation)
+            || $user->hasRole('admin');
     }
 
     /**

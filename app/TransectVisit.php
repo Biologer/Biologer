@@ -205,7 +205,11 @@ class TransectVisit extends Model implements FlatArrayable
         parent::boot();
 
         static::deleting(function ($model) {
-            $model->fieldObservations()->delete();
+            // The visit is deleted permanently, so its child field
+            // observations must be forced too (they are soft deletable).
+            $model->fieldObsevations->each(function ($fieldObservation) {
+                $fieldObservation->forceDelete();
+            });
             $model->activity()->delete();
         });
     }

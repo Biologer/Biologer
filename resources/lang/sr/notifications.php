@@ -43,4 +43,11 @@ return [
         'moved_to_pending_with_taxon' => ':curatorName је померио/ла Ваш налаз таксона :taxonName на чекање потврде.',
         'action' => 'Погледај налаз',
     ],
+
+    'observations' => [
+        'deleted_subject' => 'Обрисан налаз',
+        'deleted_by_other_message' => 'Један од ваших налаза обрисао је :causerName.',
+        'deleted_by_other_message_with_taxon' => 'Ваш теренски налаз таксона :taxonName обрисао је :causerName.',
+        'action' => 'Контролна табла',
+    ],
 ];

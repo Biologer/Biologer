@@ -45,6 +45,7 @@ return [
     'observation_details' => 'Детаљи налаза',
     'all_field_observations' => 'Сви теренски налази',
     'all_timed_count_observations' => 'Сва временска бројања',
+    'deleted_observations' => 'Обрисани налази',
     'public_field_observations' => 'Јавни теренски налази',
     'field_observations_import' => 'Увоз теренских налаза',
     'import' => 'Увоз',

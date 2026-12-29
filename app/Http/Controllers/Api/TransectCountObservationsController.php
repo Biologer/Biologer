@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Requests\StoreTransectCountObservation;
 use App\Http\Requests\UpdateTransectCountObservation;
 use App\Http\Resources\TransectCountObservationResource;
+use App\Services\ObservationDeletionService;
 use App\TransectCountObservation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,6 +13,21 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class TransectCountObservationsController
 {
+    /**
+     * @var \App\Services\ObservationDeletionService
+     */
+    protected $observationDeletionService;
+
+    /**
+     * Create a new controller instance.
+     *
+     * @param  \App\Services\ObservationDeletionService  $observationDeletionService
+     * @return void
+     */
+    public function __construct(ObservationDeletionService $observationDeletionService)
+    {
+        $this->observationDeletionService = $observationDeletionService;
+    }
     /**
      * Get transect count observations.
      *
@@ -65,14 +81,20 @@ class TransectCountObservationsController
     }
 
     /**
-     * Delete timed count observation.
+     * Delete transect count observation.
+     *
+     * The observation is soft deleted, so it remains in the database for
+     * the retention period.
      *
      * @param  TransectCountObservation $transectCountObservation
      * @return JsonResponse
      */
     public function destroy(TransectCountObservation $transectCountObservation)
     {
-        $transectCountObservation->delete();
+        $this->observationDeletionService->deleteTransectCountObservation(
+            $transectCountObservation,
+            auth()->user()
+        );
 
         return response()->json(null, 204);
     }

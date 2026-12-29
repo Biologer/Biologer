@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AboutPagesController;
 use App\Http\Controllers\Admin\AnnouncementsController as AdminAnnouncementsController;
+use App\Http\Controllers\Admin\DeletedObservationsController as AdminDeletedObservationsController;
 use App\Http\Controllers\Admin\FieldObservationsController as AdminFieldObservationsController;
 use App\Http\Controllers\Admin\LiteratureObservationsController;
 use App\Http\Controllers\Admin\LiteratureObservationsImportController;
@@ -356,6 +357,14 @@ Route::group([
             Route::get('timed-counts/{timedCountObservation}/field-observations', [AdminTimedCountObservationsController::class, 'fieldObservations'])
                 ->middleware('role:admin')
                 ->name('timed-counts.field-observations');
+
+            Route::get('deleted-observations', [AdminDeletedObservationsController::class, 'index'])
+                ->middleware('role:admin')
+                ->name('deleted-observations.index');
+
+            Route::post('deleted-observations/{type}/{id}/restore', [AdminDeletedObservationsController::class, 'restore'])
+                ->middleware('role:admin')
+                ->name('deleted-observations.restore');
         });
     });
 });

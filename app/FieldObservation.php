@@ -7,6 +7,7 @@ use App\Concerns\MappedSorting;
 use App\Contracts\FlatArrayable;
 use App\Filters\Filterable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -14,7 +15,7 @@ use Spatie\Activitylog\Models\Activity;
 
 class FieldObservation extends Model implements FlatArrayable
 {
-    use HasFactory, CanMemoize, Filterable, MappedSorting;
+    use HasFactory, CanMemoize, Filterable, MappedSorting, SoftDeletes;
 
     const STATUS_APPROVED = 'approved';
     const STATUS_PENDING = 'pending';
@@ -857,7 +858,11 @@ class FieldObservation extends Model implements FlatArrayable
         parent::boot();
 
         static::deleting(function ($model) {
-            $model->observation->delete();
+            if (! $model->isForceDeleting()) {
+                return;
+            }
+
+            optional($model->observation)->delete();
             $model->activity()->delete();
             $model->microphotographyPhotos->each->delete();
         });

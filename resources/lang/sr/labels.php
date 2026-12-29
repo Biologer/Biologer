@@ -4,6 +4,8 @@ return [
     'id' => 'ID',
     'actions' => 'Акције',
     'created_at' => 'Направљено',
+    'created_by' => 'Направио',
+    'deleted_at' => 'Обрисано',
 
     'tables' => [
         'from_to_total' => 'Приказује се :from-:to од укупно :total',
@@ -337,6 +339,7 @@ return [
             'field_observation_moved_to_pending' => 'Налаз је стављен на чекање',
             'field_observation_marked_unidentifiable' => 'Налаз је означен као да није могућа идентификација',
             'field_observation_for_approval' => 'Нов налаз за преглед',
+            'observation_deleted' => 'Један од Ваших налаза обрисао је други корисник',
         ],
 
         'data_entry' => [

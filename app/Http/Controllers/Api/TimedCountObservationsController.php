@@ -7,6 +7,7 @@ use App\Http\Requests\StoreTimedCountObservation;
 use App\Http\Requests\UpdateTimedCountObservation;
 use App\Http\Resources\FieldObservationResource;
 use App\Http\Resources\TimedCountObservationResource;
+use App\Services\ObservationDeletionService;
 use App\TimedCountObservation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,6 +15,21 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class TimedCountObservationsController
 {
+    /**
+     * @var \App\Services\ObservationDeletionService
+     */
+    protected $observationDeletionService;
+
+    /**
+     * Create a new controller instance.
+     *
+     * @param  \App\Services\ObservationDeletionService  $observationDeletionService
+     * @return void
+     */
+    public function __construct(ObservationDeletionService $observationDeletionService)
+    {
+        $this->observationDeletionService = $observationDeletionService;
+    }
     /**
      * Get timed count observations.
      *
@@ -69,12 +85,19 @@ class TimedCountObservationsController
     /**
      * Delete timed count observation.
      *
+     * The timed count is soft deleted, so it remains in the database for
+     * the retention period and the deletion propagates to the clients
+     * through the regular sync.
+     *
      * @param TimedCountObservation $timedCountObservation
      * @return JsonResponse
      */
     public function destroy(TimedCountObservation $timedCountObservation)
     {
-        $timedCountObservation->delete();
+        $this->observationDeletionService->deleteTimedCountObservation(
+            $timedCountObservation,
+            auth()->user()
+        );
 
         return response()->json(null, 204);
     }

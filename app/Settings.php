@@ -84,6 +84,10 @@ class Settings implements Arrayable
                     'database' => true,
                     'mail' => false,
                 ],
+                'observation_deleted' => [
+                    'database' => true,
+                    'mail' => false,
+                ],
             ],
             'default_stage_adult' => false,
         ];
@@ -231,6 +235,10 @@ class Settings implements Arrayable
                 'field_observation_for_approval' => [
                     'database' => (bool) $this->notifications['field_observation_for_approval']['database'],
                     'mail' => (bool) $this->notifications['field_observation_for_approval']['mail'],
+                ],
+                'observation_deleted' => [
+                    'database' => (bool) $this->notifications['observation_deleted']['database'],
+                    'mail' => (bool) $this->notifications['observation_deleted']['mail'],
                 ],
             ],
             'default_stage_adult' => (bool) $this->default_stage_adult,

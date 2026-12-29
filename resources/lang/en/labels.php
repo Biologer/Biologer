@@ -4,6 +4,8 @@ return [
     'id' => 'ID',
     'actions' => 'Actions',
     'created_at' => 'Created At',
+    'created_by' => 'Created By',
+    'deleted_at' => 'Deleted At',
 
     'tables' => [
         'from_to_total' => 'Showing :from-:to of :total',
@@ -337,6 +339,7 @@ return [
             'field_observation_moved_to_pending' => 'Observation has been moved to pending',
             'field_observation_marked_unidentifiable' => 'Observation has been marked as unidentifiable',
             'field_observation_for_approval' => 'New observation for approval',
+            'observation_deleted' => 'One of your observations has been deleted by another user',
         ],
 
         'data_entry' => [

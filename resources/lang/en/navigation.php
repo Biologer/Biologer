@@ -45,6 +45,7 @@ return [
     'observation_details' => 'Observation Details',
     'all_field_observations' => 'All Field Observations',
     'all_timed_count_observations' => 'All Timed Count Observations',
+    'deleted_observations' => 'Deleted Observations',
     'public_field_observations' => 'Public Field Observations',
     'field_observations_import' => 'Field Observations Import',
     'import' => 'Import',

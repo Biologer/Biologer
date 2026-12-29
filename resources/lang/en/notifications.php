@@ -43,4 +43,11 @@ return [
         'moved_to_pending_with_taxon' => ':curatorName has moved your field observation of :taxonName to pending.',
         'action' => 'View Observation',
     ],
+
+    'observations' => [
+        'deleted_subject' => 'Deleted Observation',
+        'deleted_by_other_message' => 'One of your observations has been deleted by :causerName.',
+        'deleted_by_other_message_with_taxon' => 'Your field observation of :taxonName has been deleted by :causerName.',
+        'action' => 'View Dashboard',
+    ],
 ];

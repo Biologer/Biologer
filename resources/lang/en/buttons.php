@@ -10,6 +10,7 @@ return [
     'view' => 'View',
     'edit' => 'Edit',
     'delete' => 'Delete',
+    'restore' => 'Restore',
     'approve' => 'Approve',
     'unidentifiable' => 'Unidentifiable',
     'mark_unidentifiable' => 'Mark as unidentifiable',

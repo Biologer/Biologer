@@ -34,6 +34,7 @@ class NotificationsPreferencesController
             'field_observation_moved_to_pending.*' => ['nullable', 'boolean'],
             'field_observation_marked_unidentifiable.*' => ['nullable', 'boolean'],
             'field_observation_for_approval.*' => ['nullable', 'boolean'],
+            'observation_deleted.*' => ['nullable', 'boolean'],
         ]);
 
         $this->updateNotificationsPreferences($request);
@@ -92,6 +93,8 @@ class NotificationsPreferencesController
             'field_observation_edited.mail',
             'field_observation_moved_to_pending.mail',
             'field_observation_marked_unidentifiable.mail',
+            'observation_deleted.database',
+            'observation_deleted.mail',
         ];
 
         if ($request->user()->hasRole('curator')) {

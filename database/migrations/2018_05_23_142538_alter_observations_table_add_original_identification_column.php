@@ -19,30 +19,34 @@ class AlterObservationsTableAddOriginalIdentificationColumn extends Migration
         });
 
         // Use taxon from activity log to fill the first identification.
-        FieldObservation::with(['activity', 'observation'])->chunk(250, function ($fieldObservations) {
-            foreach ($fieldObservations as $fieldObservation) {
-                $activity = $fieldObservation
-                    ->activity
-                    ->sortByDesc('created_at')
-                    ->first(function ($activity) {
-                        return array_key_exists('taxon', $activity->changes()->get('old', []));
-                    });
+        // The model is queried without the global scope, because the soft
+        // delete column does not exist yet at this point in the migrations.
+        FieldObservation::withoutGlobalScopes()
+            ->with(['activity', 'observation'])
+            ->chunk(250, function ($fieldObservations) {
+                foreach ($fieldObservations as $fieldObservation) {
+                    $activity = $fieldObservation
+                        ->activity
+                        ->sortByDesc('created_at')
+                        ->first(function ($activity) {
+                            return array_key_exists('taxon', $activity->changes()->get('old', []));
+                        });
 
-                if (! $activity) {
-                    continue;
+                    if (! $activity) {
+                        continue;
+                    }
+
+                    $identification = $activity->changes()->get('old', [])['taxon'] ?? null;
+
+                    if (! $identification) {
+                        continue;
+                    }
+
+                    $fieldObservation->observation->update([
+                        'original_identification' => ucfirst($identification),
+                    ]);
                 }
-
-                $identification = $activity->changes()->get('old', [])['taxon'] ?? null;
-
-                if (! $identification) {
-                    continue;
-                }
-
-                $fieldObservation->observation->update([
-                    'original_identification' => ucfirst($identification),
-                ]);
-            }
-        });
+            });
     }
 
     /**

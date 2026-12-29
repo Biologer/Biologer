@@ -8,11 +8,12 @@ use App\Contracts\FlatArrayable;
 use App\Filters\Filterable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Models\Activity;
 
 class TransectCountObservation extends Model implements FlatArrayable
 {
-    use CanMemoize, Filterable, MappedSorting;
+    use CanMemoize, Filterable, MappedSorting, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -157,6 +158,12 @@ class TransectCountObservation extends Model implements FlatArrayable
         parent::boot();
 
         static::deleting(function ($model) {
+            // Keep the sections and the activity log on a soft delete, so
+            // the record can be restored within the retention period.
+            if (! $model->isForceDeleting()) {
+                return;
+            }
+
             $model->transectSections()->delete();
             $model->activity()->delete();
         });

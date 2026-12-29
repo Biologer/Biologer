@@ -62,13 +62,20 @@ class FieldObservationPolicy
     /**
      * Determine whether the user can delete the field observation.
      *
+     * Owners can delete their own observations; curators (editors) can
+     * delete observations of the taxa they curate; admins can delete
+     * anything. Deletions are soft, so they can be restored within the
+     * retention period.
+     *
      * @param  \App\User  $user
      * @param  \App\FieldObservation  $fieldObservation
      * @return mixed
      */
     public function delete(User $user, FieldObservation $fieldObservation)
     {
-        return $fieldObservation->isCreatedBy($user) || $user->hasRole('admin');
+        return $fieldObservation->isCreatedBy($user)
+            || $this->isCurator($user, $fieldObservation)
+            || $user->hasRole('admin');
     }
 
     /**
