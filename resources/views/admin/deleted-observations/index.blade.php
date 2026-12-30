@@ -11,7 +11,7 @@
                     <th>{{ __('labels.field_observations.taxon') }}</th>
                     <th>{{ __('labels.created_by') }}</th>
                     <th>{{ __('labels.deleted_at') }}</th>
-                    <th></th>
+                    <th class="has-text-right"></th>
                 </tr>
             </thead>
             <tbody>
@@ -21,8 +21,8 @@
                         <td>{{ optional(optional($fieldObservation->observation)->taxon)->name ?? '-' }}</td>
                         <td>{{ optional(optional($fieldObservation->observation)->creator)->full_name ?? '-' }}</td>
                         <td>{{ $fieldObservation->deleted_at }}</td>
-                        <td>
-                            <div class="is-flex items-center">
+                        <td class="has-text-right">
+                            <div class="is-flex items-center is-justify-content-flex-end">
                                 @role(['admin'])
                                     <a
                                         href="{{ route('admin.field-observations.show', $fieldObservation) }}"
@@ -70,7 +70,7 @@
                     <th>#</th>
                     <th>{{ __('labels.created_by') }}</th>
                     <th>{{ __('labels.deleted_at') }}</th>
-                    <th></th>
+                    <th class="has-text-right"></th>
                 </tr>
             </thead>
             <tbody>
@@ -79,8 +79,8 @@
                         <td>{{ $timedCountObservation->id }}</td>
                         <td>{{ optional($timedCountObservation->creator)->full_name ?? '-' }}</td>
                         <td>{{ $timedCountObservation->deleted_at }}</td>
-                        <td>
-                            <div class="is-flex items-center">
+                        <td class="has-text-right">
+                            <div class="is-flex items-center is-justify-content-flex-end">
                                 @role(['admin'])
                                     <a
                                         href="{{ route('admin.timed-count-observations.show', $timedCountObservation) }}"
@@ -128,7 +128,7 @@
                     <th>#</th>
                     <th>{{ __('labels.created_by') }}</th>
                     <th>{{ __('labels.deleted_at') }}</th>
-                    <th></th>
+                    <th class="has-text-right"></th>
                 </tr>
             </thead>
             <tbody>
@@ -137,8 +137,8 @@
                         <td>{{ $transectCountObservation->id }}</td>
                         <td>{{ optional($transectCountObservation->creator)->full_name ?? '-' }}</td>
                         <td>{{ $transectCountObservation->deleted_at }}</td>
-                        <td>
-                            <div class="is-flex items-center">
+                        <td class="has-text-right">
+                            <div class="is-flex items-center is-justify-content-flex-end">
                                 @if ($transectCountObservation->canBeRestoredBy(auth()->user()))
                                     <nz-observation-activity-log-button
                                         type="transect_count"

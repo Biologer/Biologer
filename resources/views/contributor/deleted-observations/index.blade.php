@@ -10,7 +10,7 @@
                     <th>#</th>
                     <th>{{ __('labels.field_observations.taxon') }}</th>
                     <th>{{ __('labels.deleted_at') }}</th>
-                    <th></th>
+                    <th class="has-text-right"></th>
                 </tr>
             </thead>
             <tbody>
@@ -19,8 +19,8 @@
                         <td>{{ $fieldObservation->id }}</td>
                         <td>{{ optional(optional($fieldObservation->observation)->taxon)->name ?? '-' }}</td>
                         <td>{{ $fieldObservation->deleted_at }}</td>
-                        <td>
-                            <div class="is-flex items-center">
+                        <td class="has-text-right">
+                            <div class="is-flex items-center is-justify-content-flex-end">
                                 <a
                                     href="{{ route('contributor.field-observations.show', $fieldObservation) }}"
                                     class="mr-2"
@@ -63,7 +63,7 @@
                 <tr>
                     <th>#</th>
                     <th>{{ __('labels.deleted_at') }}</th>
-                    <th></th>
+                    <th class="has-text-right"></th>
                 </tr>
             </thead>
             <tbody>
@@ -71,8 +71,8 @@
                     <tr>
                         <td>{{ $timedCountObservation->id }}</td>
                         <td>{{ $timedCountObservation->deleted_at }}</td>
-                        <td>
-                            <div class="is-flex items-center">
+                        <td class="has-text-right">
+                            <div class="is-flex items-center is-justify-content-flex-end">
                                 <a
                                     href="{{ route('contributor.timed-count-observations.show', $timedCountObservation) }}"
                                     class="mr-2"
@@ -115,7 +115,7 @@
                 <tr>
                     <th>#</th>
                     <th>{{ __('labels.deleted_at') }}</th>
-                    <th></th>
+                    <th class="has-text-right"></th>
                 </tr>
             </thead>
             <tbody>
@@ -123,8 +123,8 @@
                     <tr>
                         <td>{{ $transectCountObservation->id }}</td>
                         <td>{{ $transectCountObservation->deleted_at }}</td>
-                        <td>
-                            <div class="is-flex items-center">
+                        <td class="has-text-right">
+                            <div class="is-flex items-center is-justify-content-flex-end">
                                 <a
                                     href="{{ route('contributor.transect-count-observations.show', $transectCountObservation) }}"
                                     class="mr-2"
