@@ -200,7 +200,8 @@ Route::middleware(['auth:api', 'verified'])->group(function () {
 
     Route::get('timed-counts/{timedCountObservation}/field-observations', [TimedCountObservationsController::class, 'fieldObservations'])
         ->middleware('can:list,timedCountObservation,field-observations')
-        ->name('api.timed-counts.field-observations');
+        ->name('api.timed-counts.field-observations')
+        ->withTrashed();
 
     // Transect count observations
     Route::get('transect-count-observations', [TransectCountObservationsController::class, 'index'])

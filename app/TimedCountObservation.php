@@ -296,5 +296,16 @@ class TimedCountObservation extends Model implements FlatArrayable
 
             $model->fieldObservations()->delete();
         });
+
+        static::restored(function ($model) {
+            // Bring back all the field observations from the timed count.
+            $model->fieldObservations()->onlyTrashed()->get()->each(function ($fieldObservation) {
+                $fieldObservation->restore();
+
+                if ($causer = auth()->user()) {
+                    activity()->performedOn($fieldObservation)->causedBy($causer)->log('restored');
+                }
+            });
+        });
     }
 }

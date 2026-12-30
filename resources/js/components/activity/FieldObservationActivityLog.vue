@@ -15,6 +15,7 @@ import ActivityFieldObservationCreated from './FieldObservationCreated'
 import ActivityFieldObservationDeleted from './FieldObservationDeleted'
 import ActivityFieldObservationMarkedUnidentifiable from './FieldObservationMarkedUnidentifiable'
 import ActivityFieldObservationMovedToPending from './FieldObservationMovedToPending'
+import ActivityFieldObservationRestored from './FieldObservationRestored'
 import ActivityFieldObservationUpdated from './FieldObservationUpdated'
 
 export default {
@@ -26,6 +27,7 @@ export default {
     [ActivityFieldObservationDeleted.name]: ActivityFieldObservationDeleted,
     [ActivityFieldObservationMarkedUnidentifiable.name]: ActivityFieldObservationMarkedUnidentifiable,
     [ActivityFieldObservationMovedToPending.name]: ActivityFieldObservationMovedToPending,
+    [ActivityFieldObservationRestored.name]: ActivityFieldObservationRestored,
     [ActivityFieldObservationUpdated.name]: ActivityFieldObservationUpdated
   },
 

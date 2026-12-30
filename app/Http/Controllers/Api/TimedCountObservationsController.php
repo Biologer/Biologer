@@ -111,13 +111,18 @@ class TimedCountObservationsController
      */
     public function fieldObservations(Request $request, TimedCountObservation $timedCountObservation)
     {
-        $result = FieldObservation::with([
+        $query = FieldObservation::with([
             'observation.taxon', 'observation.photos', 'activity.causer',
             'observation.types.translations', 'observedBy', 'identifiedBy',
         ])
             ->filter($request)
-            ->isTimedCount($timedCountObservation)
-            ->orderBy('id')
+            ->isTimedCount($timedCountObservation);
+
+        if ($timedCountObservation->trashed()) {
+            $query->withTrashed();
+        }
+
+        $result = $query->orderBy('id')
             ->paginate($request->get('per_page', 15));
 
         return FieldObservationResource::collection($result);

@@ -80,6 +80,9 @@ app.component('NzFieldObservationActivityLog', defineAsyncComponent(() => import
 app.component('NzLiteratureObservationActivityLog', defineAsyncComponent(() => import('./components/activity/LiteratureObservationActivityLog')))
 app.component('NzTaxonActivityLog', defineAsyncComponent(() => import('./components/activity/TaxonActivityLog')))
 app.component('NzTimedCountObservationActivityLog', defineAsyncComponent(() => import('./components/activity/TimedCountObservationActivityLog')))
+app.component('NzTransectCountObservationActivityLog', defineAsyncComponent(() => import('./components/activity/TransectCountObservationActivityLog')))
+
+app.component('NzObservationActivityLogButton', defineAsyncComponent(() => import('./components/ObservationActivityLogButton')))
 
 app.component('NzFieldObservationsImport', defineAsyncComponent(() => import('./components/imports/FieldObservationsImport')))
 app.component('NzLiteratureObservationsImport', defineAsyncComponent(() => import('./components/imports/LiteratureObservationsImport')))

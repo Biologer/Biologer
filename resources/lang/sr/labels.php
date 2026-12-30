@@ -169,6 +169,14 @@ return [
         'duration' => 'Трајање',
     ],
 
+    'transect_count_observations' => [
+        'name' => 'Назив',
+        'description' => 'Опис',
+        'location' => 'Локација',
+        'length' => 'Дужина',
+        'primary_habitat' => 'Примарно станиште',
+    ],
+
     'view_groups' => [
         'name' => 'Назив',
         'parent' => 'Виша група',

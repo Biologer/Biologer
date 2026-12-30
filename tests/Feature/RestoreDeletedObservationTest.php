@@ -9,6 +9,7 @@ use App\TransectCountObservation;
 use App\TransectSection;
 use App\User;
 use App\ViewGroup;
+use Laravel\Passport\Passport;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\ObservationFactory;
 use Tests\TestCase;
@@ -368,5 +369,107 @@ final class RestoreDeletedObservationTest extends TestCase
         $response->assertViewHas('timedCountObservations', function ($paginator) use ($timedCount) {
             return $paginator->pluck('id')->contains($timedCount->id);
         });
+    }
+
+    #[Test]
+    public function deleting_a_timed_count_soft_deletes_its_field_observations(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $admin = User::factory()->create()->assignRoles('admin');
+
+        $timedCount = $this->makeTimedCount(User::factory()->create());
+
+        $fieldObservation = ObservationFactory::createFieldObservation();
+        $fieldObservation->forceFill(['timed_count_id' => $timedCount->id])->save();
+
+        Passport::actingAs($admin);
+
+        $this->deleteJson("/api/timed-count-observations/{$timedCount->id}")->assertNoContent();
+
+        $this->assertTrue(
+            FieldObservation::withTrashed()->find($fieldObservation->id)->trashed()
+        );
+    }
+
+    #[Test]
+    public function deleting_a_timed_count_logs_deletion_of_its_field_observations(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $admin = User::factory()->create()->assignRoles('admin');
+
+        $timedCount = $this->makeTimedCount(User::factory()->create());
+
+        $fieldObservation = ObservationFactory::createFieldObservation();
+        $fieldObservation->forceFill(['timed_count_id' => $timedCount->id])->save();
+
+        Passport::actingAs($admin);
+
+        $this->deleteJson("/api/timed-count-observations/{$timedCount->id}")->assertNoContent();
+
+        $descriptions = FieldObservation::withTrashed()
+            ->find($fieldObservation->id)
+            ->activity
+            ->pluck('description');
+
+        $this->assertTrue($descriptions->contains('deleted'));
+    }
+
+    #[Test]
+    public function restoring_a_timed_count_restores_its_field_observations(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $admin = User::factory()->create()->assignRoles('admin');
+
+        $timedCount = $this->makeTimedCount(User::factory()->create());
+
+        $fieldObservation = ObservationFactory::createFieldObservation();
+        $fieldObservation->forceFill(['timed_count_id' => $timedCount->id])->save();
+
+        $timedCount->delete();
+
+        $response = $this->actingAs($admin)->post(
+            "/admin/deleted-observations/timed_count/{$timedCount->id}/restore"
+        );
+
+        $response->assertRedirect();
+
+        $this->assertFalse(
+            TimedCountObservation::withTrashed()->find($timedCount->id)->trashed()
+        );
+
+        $this->assertFalse(
+            FieldObservation::withTrashed()->find($fieldObservation->id)->trashed()
+        );
+    }
+
+    #[Test]
+    public function restoring_a_timed_count_logs_restoration_of_its_field_observations(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $admin = User::factory()->create()->assignRoles('admin');
+
+        $timedCount = $this->makeTimedCount(User::factory()->create());
+
+        $fieldObservation = ObservationFactory::createFieldObservation();
+        $fieldObservation->forceFill(['timed_count_id' => $timedCount->id])->save();
+
+        $timedCount->delete();
+
+        $response = $this->actingAs($admin)->post(
+            "/admin/deleted-observations/timed_count/{$timedCount->id}/restore"
+        );
+
+        $response->assertRedirect();
+
+        $descriptions = FieldObservation::withTrashed()
+            ->find($fieldObservation->id)
+            ->activity
+            ->pluck('description');
+
+        $this->assertTrue($descriptions->contains('restored'));
     }
 }

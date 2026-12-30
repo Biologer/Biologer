@@ -7,4 +7,5 @@ return [
     'marked_unidentifiable' => 'marked as unidentifiable',
     'moved_to_pending' => 'moved to pending',
     'deleted' => 'deleted',
+    'restored' => 'restored',
 ];

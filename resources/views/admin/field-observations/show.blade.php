@@ -4,16 +4,18 @@
     <div class="box">
         @include('partials.field-observation-details', compact('fieldObservation'))
 
-        <div class="level">
-            <div class="level-left">
-                <div class="level-item">
-                    <a
-                        href="{{ route('admin.field-observations.edit', $fieldObservation) }}"
-                        class="button is-primary is-outlined"
-                    >{{ __('buttons.edit') }}</a>
+        @if (! $fieldObservation->trashed())
+            <div class="level">
+                <div class="level-left">
+                    <div class="level-item">
+                        <a
+                            href="{{ route('admin.field-observations.edit', $fieldObservation) }}"
+                            class="button is-primary is-outlined"
+                        >{{ __('buttons.edit') }}</a>
+                    </div>
                 </div>
             </div>
-        </div>
+        @endif
 
         <hr>
 

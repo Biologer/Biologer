@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\FieldObservation;
+use App\Http\Resources\ActivityResource;
 use App\TimedCountObservation;
 use App\TransectCountObservation;
 use Illuminate\Http\Request;
@@ -123,5 +124,36 @@ class DeletedObservationsController
         activity()->performedOn($record)->causedBy($request->user())->log('restored');
 
         return back()->withSuccess(__('The observation has been restored.'));
+    }
+
+    /**
+     * Get the activity log for a deleted observation, so that it can be
+     * displayed in the activity log modal on the deleted observations
+     * page.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  string  $type
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function activity(Request $request, string $type, int $id)
+    {
+        Validator::make(
+            ['type' => $type, 'id' => $id],
+            [
+                'type' => ['required', 'in:'.implode(',', array_keys($this->modelClasses))],
+                'id' => ['required', 'integer'],
+            ]
+        )->validate();
+
+        $modelClass = $this->modelClasses[$type];
+
+        $record = $modelClass::onlyTrashed()->findOrFail($id);
+
+        // Curators can only view the activity log of observations within
+        // their curatorship, admins can view any.
+        abort_unless($record->canBeRestoredBy($request->user()), 403);
+
+        return ActivityResource::collection($record->activity)->response();
     }
 }

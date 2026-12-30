@@ -12,6 +12,7 @@
 <script>
 import ActivityTimedCountObservationCreated from './TimedCountObservationCreated'
 import ActivityTimedCountObservationDeleted from './TimedCountObservationDeleted'
+import ActivityTimedCountObservationRestored from './TimedCountObservationRestored'
 import ActivityTimedCountObservationUpdated from './TimedCountObservationUpdated'
 
 export default {
@@ -20,6 +21,7 @@ export default {
   components: {
     [ActivityTimedCountObservationCreated.name]: ActivityTimedCountObservationCreated,
     [ActivityTimedCountObservationDeleted.name]: ActivityTimedCountObservationDeleted,
+    [ActivityTimedCountObservationRestored.name]: ActivityTimedCountObservationRestored,
     [ActivityTimedCountObservationUpdated.name]: ActivityTimedCountObservationUpdated
   },
 

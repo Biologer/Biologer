@@ -22,14 +22,32 @@
                         <td>{{ optional(optional($fieldObservation->observation)->creator)->full_name ?? '-' }}</td>
                         <td>{{ $fieldObservation->deleted_at }}</td>
                         <td>
-                            @if ($fieldObservation->canBeRestoredBy(auth()->user()))
-                                <form action="{{ route('admin.deleted-observations.restore', ['field_observation', $fieldObservation->id]) }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="button is-small is-primary" title="{{ __('buttons.restore') }}">
-                                        @include('components.icon', ['icon' => 'undo'])
-                                    </button>
-                                </form>
-                            @endif
+                            <div class="is-flex items-center">
+                                @role(['admin'])
+                                    <a
+                                        href="{{ route('admin.field-observations.show', $fieldObservation) }}"
+                                        class="mr-2"
+                                        title="{{ __('buttons.view') }}"
+                                    >
+                                        @include('components.icon', ['icon' => 'eye'])
+                                    </a>
+                                @endrole
+
+                                @if ($fieldObservation->canBeRestoredBy(auth()->user()))
+                                    <nz-observation-activity-log-button
+                                        type="field_observation"
+                                        url="{{ route('admin.deleted-observations.activity', ['field_observation', $fieldObservation->id]) }}"
+                                        class="mr-2"
+                                    ></nz-observation-activity-log-button>
+
+                                    <form action="{{ route('admin.deleted-observations.restore', ['field_observation', $fieldObservation->id]) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="button is-small is-primary" title="{{ __('buttons.restore') }}">
+                                            @include('components.icon', ['icon' => 'undo'])
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                 @empty
@@ -62,14 +80,32 @@
                         <td>{{ optional($timedCountObservation->creator)->full_name ?? '-' }}</td>
                         <td>{{ $timedCountObservation->deleted_at }}</td>
                         <td>
-                            @if ($timedCountObservation->canBeRestoredBy(auth()->user()))
-                                <form action="{{ route('admin.deleted-observations.restore', ['timed_count', $timedCountObservation->id]) }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="button is-small is-primary" title="{{ __('buttons.restore') }}">
-                                        @include('components.icon', ['icon' => 'undo'])
-                                    </button>
-                                </form>
-                            @endif
+                            <div class="is-flex items-center">
+                                @role(['admin'])
+                                    <a
+                                        href="{{ route('admin.timed-count-observations.show', $timedCountObservation) }}"
+                                        class="mr-2"
+                                        title="{{ __('buttons.view') }}"
+                                    >
+                                        @include('components.icon', ['icon' => 'eye'])
+                                    </a>
+                                @endrole
+
+                                @if ($timedCountObservation->canBeRestoredBy(auth()->user()))
+                                    <nz-observation-activity-log-button
+                                        type="timed_count"
+                                        url="{{ route('admin.deleted-observations.activity', ['timed_count', $timedCountObservation->id]) }}"
+                                        class="mr-2"
+                                    ></nz-observation-activity-log-button>
+
+                                    <form action="{{ route('admin.deleted-observations.restore', ['timed_count', $timedCountObservation->id]) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="button is-small is-primary" title="{{ __('buttons.restore') }}">
+                                            @include('components.icon', ['icon' => 'undo'])
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                 @empty
@@ -102,14 +138,22 @@
                         <td>{{ optional($transectCountObservation->creator)->full_name ?? '-' }}</td>
                         <td>{{ $transectCountObservation->deleted_at }}</td>
                         <td>
-                            @if ($transectCountObservation->canBeRestoredBy(auth()->user()))
-                                <form action="{{ route('admin.deleted-observations.restore', ['transect_count', $transectCountObservation->id]) }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="button is-small is-primary" title="{{ __('buttons.restore') }}">
-                                        @include('components.icon', ['icon' => 'undo'])
-                                    </button>
-                                </form>
-                            @endif
+                            <div class="is-flex items-center">
+                                @if ($transectCountObservation->canBeRestoredBy(auth()->user()))
+                                    <nz-observation-activity-log-button
+                                        type="transect_count"
+                                        url="{{ route('admin.deleted-observations.activity', ['transect_count', $transectCountObservation->id]) }}"
+                                        class="mr-2"
+                                    ></nz-observation-activity-log-button>
+
+                                    <form action="{{ route('admin.deleted-observations.restore', ['transect_count', $transectCountObservation->id]) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="button is-small is-primary" title="{{ __('buttons.restore') }}">
+                                            @include('components.icon', ['icon' => 'undo'])
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                 @empty

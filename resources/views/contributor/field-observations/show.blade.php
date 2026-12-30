@@ -4,7 +4,9 @@
     <div class="box">
         @include('partials.field-observation-details', compact('fieldObservation'))
 
-        <a href="{{ route('contributor.field-observations.edit', $fieldObservation) }}" class="button is-primary is-outlined">{{ __('buttons.edit') }}</a>
+        @if (! $fieldObservation->trashed())
+            <a href="{{ route('contributor.field-observations.edit', $fieldObservation) }}" class="button is-primary is-outlined">{{ __('buttons.edit') }}</a>
+        @endif
 
         <hr>
 

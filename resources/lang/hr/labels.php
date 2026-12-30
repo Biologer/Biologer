@@ -169,6 +169,14 @@ return [
         'duration' => 'Trajanje',
     ],
 
+    'transect_count_observations' => [
+        'name' => 'Naziv',
+        'description' => 'Opis',
+        'location' => 'Lokacija',
+        'length' => 'Dužina',
+        'primary_habitat' => 'Primarno stanište',
+    ],
+
     'view_groups' => [
         'name' => 'Naziv',
         'parent' => 'Viša grupa',

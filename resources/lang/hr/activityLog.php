@@ -7,4 +7,5 @@ return [
     'marked_unidentifiable' => 'je označio/la da nije moguća identifikacija',
     'moved_to_pending' => 'je premjestio/la na čekanje',
     'deleted' => 'je obrisao/la',
+    'restored' => 'je vratio/la',
 ];

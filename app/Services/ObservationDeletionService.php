@@ -42,6 +42,10 @@ class ObservationDeletionService
      */
     public function deleteTimedCountObservation(TimedCountObservation $timedCountObservation, User $actor)
     {
+        $timedCountObservation->fieldObservations->each(function ($fieldObservation) use ($actor) {
+            activity()->performedOn($fieldObservation)->causedBy($actor)->log('deleted');
+        });
+
         $timedCountObservation->delete();
 
         activity()->performedOn($timedCountObservation)->causedBy($actor)->log('deleted');

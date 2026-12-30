@@ -163,7 +163,8 @@ Route::group([
 
             Route::get('field-observations/{fieldObservation}', [FieldObservationsController::class, 'show'])
                 ->middleware('can:view,fieldObservation')
-                ->name('field-observations.show');
+                ->name('field-observations.show')
+                ->withTrashed();
 
             Route::get('field-observations/{fieldObservation}/edit', [FieldObservationsController::class, 'edit'])
                 ->middleware('can:update,fieldObservation')
@@ -185,10 +186,14 @@ Route::group([
                 ->name('timed-count-observations.index');
 
             Route::get('timed-count-observations/{timedCountObservation}', [TimedCountObservationsController::class, 'show'])
-                ->name('timed-count-observations.show');
+                ->name('timed-count-observations.show')
+                ->withTrashed();
 
             Route::get('deleted-observations', [DeletedObservationsController::class, 'index'])
                 ->name('deleted-observations.index');
+
+            Route::get('deleted-observations/{type}/{id}/activity', [DeletedObservationsController::class, 'activity'])
+                ->name('deleted-observations.activity');
 
             Route::post('deleted-observations/{type}/{id}/restore', [DeletedObservationsController::class, 'restore'])
                 ->name('deleted-observations.restore');
@@ -199,7 +204,8 @@ Route::group([
                 ->name('transect-count-observations.index');
 
             Route::get('transect-count-observations/{transectCountObservation}', [TransectCountObservationsController::class, 'show'])
-                ->name('transect-count-observations.show');
+                ->name('transect-count-observations.show')
+                ->withTrashed();
 
             Route::get('transect-sections', [TransectSectionsController::class, 'index'])
                 ->name('transect-sections.index');
@@ -267,7 +273,8 @@ Route::group([
 
             Route::get('field-observations/{fieldObservation}', [AdminFieldObservationsController::class, 'show'])
                 ->middleware('role:admin')
-                ->name('field-observations.show');
+                ->name('field-observations.show')
+                ->withTrashed();
 
             Route::get('taxa', [AdminTaxaController::class, 'index'])
                 ->middleware('role:admin,curator')
@@ -361,7 +368,8 @@ Route::group([
 
             Route::get('timed-count-observations/{timedCountObservation}', [AdminTimedCountObservationsController::class, 'show'])
                 ->middleware('role:admin')
-                ->name('timed-count-observations.show');
+                ->name('timed-count-observations.show')
+                ->withTrashed();
 
             Route::get('timed-counts/{timedCountObservation}/field-observations', [AdminTimedCountObservationsController::class, 'fieldObservations'])
                 ->middleware('role:admin')
@@ -370,6 +378,10 @@ Route::group([
             Route::get('deleted-observations', [AdminDeletedObservationsController::class, 'index'])
                 ->middleware('role:curator,admin')
                 ->name('deleted-observations.index');
+
+            Route::get('deleted-observations/{type}/{id}/activity', [AdminDeletedObservationsController::class, 'activity'])
+                ->middleware('role:curator,admin')
+                ->name('deleted-observations.activity');
 
             Route::post('deleted-observations/{type}/{id}/restore', [AdminDeletedObservationsController::class, 'restore'])
                 ->middleware('role:curator,admin')

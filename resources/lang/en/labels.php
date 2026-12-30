@@ -169,6 +169,14 @@ return [
         'duration' => 'Duration',
     ],
 
+    'transect_count_observations' => [
+        'name' => 'Name',
+        'description' => 'Description',
+        'location' => 'Location',
+        'length' => 'Length',
+        'primary_habitat' => 'Primary habitat',
+    ],
+
     'view_groups' => [
         'name' => 'Name',
         'parent' => 'Parent',
