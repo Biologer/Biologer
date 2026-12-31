@@ -100,6 +100,18 @@
         </template>
       </b-table-column>
 
+      <b-table-column v-if="isLiteratureObservation" field="original_identification" :label="trans('labels.literature_observations.taxon')">
+        <template #default="{ row }">
+          <div v-if="row.taxon">
+            {{ row.taxon.name }}
+            {{ row.taxon.author }}
+          </div>
+          <div v-else>
+            {{ row.original_identification }}
+          </div>
+        </template>
+      </b-table-column>
+
       <b-table-column v-if="hasDate" field="month" :label="trans('labels.field_observations.month')" numeric sortable>
         <template #default="{ row }">
           {{ row.month }}
@@ -229,6 +241,10 @@ export default {
 
     hasDate() {
       return this.isFieldObservation || this.type === 'timed_count'
+    },
+
+    isLiteratureObservation() {
+      return this.type === 'literature_observation'
     },
 
     showObserverColumn() {

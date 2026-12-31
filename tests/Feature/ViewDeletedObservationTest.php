@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\FieldObservation;
+use App\LiteratureObservation;
+use App\Observation;
 use App\Taxon;
 use App\TimedCountObservation;
 use App\TransectCountObservation;
@@ -407,8 +409,126 @@ final class ViewDeletedObservationTest extends TestCase
 
         Passport::actingAs($admin);
 
-        $response = $this->getJson('/api/deleted-observations/literature_observation');
+        $response = $this->getJson('/api/deleted-observations/publication');
 
         $response->assertNotFound();
+    }
+
+    #[Test]
+    public function admin_can_list_deleted_literature_observations(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $admin = User::factory()->create()->assignRoles('admin');
+
+        $literatureObservation = LiteratureObservation::factory()->create();
+        $literatureObservation->delete();
+
+        Passport::actingAs($admin);
+
+        $response = $this->getJson('/api/deleted-observations/literature_observation');
+
+        $response->assertOk();
+        $response->assertJsonCount(1, 'data');
+
+        $this->assertEquals(
+            $literatureObservation->id,
+            $response->json('data.0.id')
+        );
+    }
+
+    #[Test]
+    public function contributor_cannot_see_deleted_literature_observations(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $user = User::factory()->create();
+
+        $literatureObservation = LiteratureObservation::factory()->create();
+        $literatureObservation->delete();
+
+        Passport::actingAs($user);
+
+        $response = $this->getJson('/api/deleted-observations/literature_observation');
+
+        $response->assertOk();
+        $response->assertJsonCount(0, 'data');
+    }
+
+    #[Test]
+    public function admin_can_restore_a_deleted_literature_observation(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $admin = User::factory()->create()->assignRoles('admin');
+
+        $literatureObservation = LiteratureObservation::factory()->create();
+        $literatureObservation->delete();
+
+        Passport::actingAs($admin);
+
+        $response = $this->postJson('/api/deleted-observations/literature_observation/restore', [
+            'ids' => [$literatureObservation->id],
+        ]);
+
+        $response->assertOk();
+
+        $this->assertFalse(
+            LiteratureObservation::withTrashed()->find($literatureObservation->id)->trashed()
+        );
+
+        $descriptions = LiteratureObservation::withTrashed()
+            ->find($literatureObservation->id)
+            ->activity
+            ->pluck('description');
+
+        $this->assertTrue($descriptions->contains('restored'));
+    }
+
+    #[Test]
+    public function contributor_cannot_restore_a_deleted_literature_observation(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $user = User::factory()->create();
+
+        $literatureObservation = LiteratureObservation::factory()->create();
+        $literatureObservation->delete();
+
+        Passport::actingAs($user);
+
+        $response = $this->postJson('/api/deleted-observations/literature_observation/restore', [
+            'ids' => [$literatureObservation->id],
+        ]);
+
+        $response->assertForbidden();
+
+        $this->assertTrue(
+            LiteratureObservation::withTrashed()->find($literatureObservation->id)->trashed()
+        );
+    }
+
+    #[Test]
+    public function admin_can_view_a_deleted_literature_observation(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $admin = User::factory()->create()->assignRoles('admin');
+
+        $literatureObservation = LiteratureObservation::factory()->create();
+        $literatureObservation->observation()->save(Observation::factory()->make());
+        $literatureObservation->delete();
+
+        $response = $this->actingAs($admin)->get(
+            "/admin/literature-observations/{$literatureObservation->id}"
+        );
+
+        $response->assertOk();
+
+        // The edit button is hidden for deleted observations.
+        $response->assertDontSee(
+            route('admin.literature-observations.edit', $literatureObservation),
+            false
+        );
     }
 }

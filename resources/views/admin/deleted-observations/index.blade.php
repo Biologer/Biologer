@@ -42,6 +42,19 @@
             activity-route="admin.deleted-observations.activity"
         ></nz-deleted-observations-table>
     </div>
+
+    <div class="box">
+        <h2 class="subtitle">{{ __('navigation.literature_observations') }}</h2>
+
+        <nz-deleted-observations-table
+            type="literature_observation"
+            cache-key="deleted-literature-observations"
+            list-route="api.deleted-observations.index"
+            restore-route="api.deleted-observations.restore"
+            activity-route="admin.deleted-observations.activity"
+            view-route="admin.literature-observations.show"
+        ></nz-deleted-observations-table>
+    </div>
 @endsection
 
 @section('breadcrumbs')

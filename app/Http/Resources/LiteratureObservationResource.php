@@ -16,6 +16,7 @@ class LiteratureObservationResource extends JsonResource
     public function toArray($request)
     {
         return array_merge($this->resource->toFlatArray(), [
+            'deleted_at' => $this->deleted_at,
             'activity' => $this->when(
                 $request->user()->can('viewActivityLog', LiteratureObservation::class),
                 $this->activity

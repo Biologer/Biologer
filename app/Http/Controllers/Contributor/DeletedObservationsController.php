@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Contributor;
 use App\FieldObservation;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ActivityResource;
+use App\LiteratureObservation;
 use App\TimedCountObservation;
 use App\TransectCountObservation;
 use Illuminate\Http\Request;
@@ -21,6 +22,7 @@ class DeletedObservationsController extends Controller
         'field_observation' => FieldObservation::class,
         'timed_count' => TimedCountObservation::class,
         'transect_count' => TransectCountObservation::class,
+        'literature_observation' => LiteratureObservation::class,
     ];
 
     /**

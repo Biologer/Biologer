@@ -28,11 +28,15 @@ class PublicationsController
 
     public function destroy(Publication $publication)
     {
-        return DB::transaction(function () use ($publication) {
-            LiteratureObservation::connectedToPublication($publication)->each(function ($observation) {
-                $observation->delete();
-            });
+        // A publication cannot be deleted while any literature observation
+        // (active or soft deleted) is still linked to it
+        abort_if(
+            LiteratureObservation::withTrashed()->connectedToPublication($publication)->exists(),
+            409,
+            __('The publication cannot be deleted while literature observations are linked to it.')
+        );
 
+        return DB::transaction(function () use ($publication) {
             $publication->delete();
 
             return response()->noContent();

@@ -7,12 +7,13 @@ use App\Concerns\MappedSorting;
 use App\Contracts\FlatArrayable;
 use App\Filters\Filterable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Activity;
 
 class LiteratureObservation extends Model implements FlatArrayable
 {
-    use HasFactory, CanMemoize, Filterable, MappedSorting;
+    use HasFactory, CanMemoize, Filterable, MappedSorting, SoftDeletes;
 
     /**
      * The attributes that should be cast to native types.
@@ -128,6 +129,20 @@ class LiteratureObservation extends Model implements FlatArrayable
     }
 
     /**
+     * Check if the given user can restore this soft deleted literature
+     * observation. Literature observations have no individual owner, so
+     * the same users that can delete them (admins and curators) can
+     * restore them.
+     *
+     * @param  \App\User  $user
+     * @return bool
+     */
+    public function canBeRestoredBy(User $user)
+    {
+        return $user->hasAnyRole(['admin', 'curator']);
+    }
+
+    /**
      * Getter for time attribute.
      *
      * @param string $value
@@ -195,34 +210,37 @@ class LiteratureObservation extends Model implements FlatArrayable
      */
     public function toFlatArray()
     {
+        // The linked observation row is optional
+        $observation = $this->observation;
+
         return [
             'id' => $this->id,
-            'taxon' => $this->observation->taxon,
-            'taxon_id' => $this->observation->taxon_id,
-            'year' => $this->observation->year,
-            'month' => $this->observation->month,
-            'day' => $this->observation->day,
-            'elevation' => $this->observation->elevation,
+            'taxon' => optional($observation)->taxon,
+            'taxon_id' => optional($observation)->taxon_id,
+            'year' => optional($observation)->year,
+            'month' => optional($observation)->month,
+            'day' => optional($observation)->day,
+            'elevation' => optional($observation)->elevation,
             'minimum_elevation' => $this->minimum_elevation,
             'maximum_elevation' => $this->maximum_elevation,
-            'latitude' => $this->observation->latitude,
-            'longitude' => $this->observation->longitude,
-            'mgrs10k' => $this->observation->mgrs10k,
-            'location' => $this->observation->location,
-            'accuracy' => $this->observation->accuracy,
+            'latitude' => optional($observation)->latitude,
+            'longitude' => optional($observation)->longitude,
+            'mgrs10k' => optional($observation)->mgrs10k,
+            'location' => optional($observation)->location,
+            'accuracy' => optional($observation)->accuracy,
             'georeferenced_by' => $this->georeferenced_by,
             'georeferenced_date' => optional($this->georeferenced_date)->toDateString(),
-            'observer' => $this->observation->observer,
-            'identifier' => $this->observation->identifier,
-            'note' => $this->observation->note,
-            'sex' => $this->observation->sex,
-            'number' => $this->observation->number,
-            'project' => $this->observation->project,
-            'found_on' => $this->observation->found_on,
-            'habitat' => $this->observation->habitat,
-            'stage_id' => $this->observation->stage_id,
+            'observer' => optional($observation)->observer,
+            'identifier' => optional($observation)->identifier,
+            'note' => optional($observation)->note,
+            'sex' => optional($observation)->sex,
+            'number' => optional($observation)->number,
+            'project' => optional($observation)->project,
+            'found_on' => optional($observation)->found_on,
+            'habitat' => optional($observation)->habitat,
+            'stage_id' => optional($observation)->stage_id,
             'time' => optional($this->time)->format('H:i'),
-            'dataset' => $this->observation->dataset,
+            'dataset' => optional($observation)->dataset,
             'publication' => $this->publication,
             'publication_id' => $this->publication_id,
             'is_original_data' => $this->is_original_data,
@@ -233,7 +251,7 @@ class LiteratureObservation extends Model implements FlatArrayable
             'original_locality' => $this->original_locality,
             'original_elevation' => $this->original_elevation,
             'original_coordinates' => $this->original_coordinates,
-            'original_identification' => $this->observation->original_identification,
+            'original_identification' => optional($observation)->original_identification,
             'original_identification_validity' => $this->original_identification_validity,
             'other_original_data' => $this->other_original_data,
             'collecting_start_year' => $this->collecting_start_year,
@@ -253,7 +271,12 @@ class LiteratureObservation extends Model implements FlatArrayable
         parent::boot();
 
         static::deleting(function ($model) {
+            if (! $model->isForceDeleting()) {
+                return;
+            }
+
             optional($model->observation)->delete();
+            $model->activity()->delete();
         });
     }
 }

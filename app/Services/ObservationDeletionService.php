@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\FieldObservation;
+use App\LiteratureObservation;
 use App\Notifications\ObservationDeleted;
 use App\TimedCountObservation;
 use App\TransectCountObservation;
@@ -51,6 +52,23 @@ class ObservationDeletionService
         activity()->performedOn($timedCountObservation)->causedBy($actor)->log('deleted');
 
         $this->notifyOwner($timedCountObservation->creator, $timedCountObservation, 'timed_count', $actor);
+    }
+
+    /**
+     * Soft delete a literature observation and log the deletion.
+     *
+     * Literature observations have no individual owner, so there is no
+     * one to notify about the deletion; the activity log records it.
+     *
+     * @param  \App\LiteratureObservation  $literatureObservation
+     * @param  \App\User  $actor
+     * @return void
+     */
+    public function deleteLiteratureObservation(LiteratureObservation $literatureObservation, User $actor)
+    {
+        $literatureObservation->delete();
+
+        activity()->performedOn($literatureObservation)->causedBy($actor)->log('deleted');
     }
 
     /**

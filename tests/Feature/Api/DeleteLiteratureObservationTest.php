@@ -42,13 +42,16 @@ final class DeleteLiteratureObservationTest extends TestCase
         $this->seed('RolesTableSeeder');
         $literatureObservation = LiteratureObservation::factory()->create();
         $literatureObservation->observation()->save(Observation::factory()->make());
-        $count = LiteratureObservation::count();
 
         Passport::actingAs(User::factory()->create()->assignRoles('admin'));
         $response = $this->deleteJson("/api/literature-observations/{$literatureObservation->id}");
 
         $response->assertStatus(204);
-        $this->assertNull($literatureObservation->fresh());
-        LiteratureObservation::assertCount($count - 1);
+
+        $this->assertSoftDeleted('literature_observations', ['id' => $literatureObservation->id]);
+        $this->assertDatabaseHas('observations', ['details_id' => $literatureObservation->id]);
+
+        $descriptions = $literatureObservation->activity->pluck('description');
+        $this->assertTrue($descriptions->contains('deleted'));
     }
 }

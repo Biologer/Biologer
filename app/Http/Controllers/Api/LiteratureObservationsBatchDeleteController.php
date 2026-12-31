@@ -4,11 +4,28 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\LiteratureObservation;
+use App\Services\ObservationDeletionService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class LiteratureObservationsBatchDeleteController extends Controller
 {
     use AuthorizesRequests;
+
+    /**
+     * @var \App\Services\ObservationDeletionService
+     */
+    protected $observationDeletionService;
+
+    /**
+     * Create a new controller instance.
+     *
+     * @param  \App\Services\ObservationDeletionService  $observationDeletionService
+     * @return void
+     */
+    public function __construct(ObservationDeletionService $observationDeletionService)
+    {
+        $this->observationDeletionService = $observationDeletionService;
+    }
 
     /**
      * Delete multiple literature observations.
@@ -33,7 +50,10 @@ class LiteratureObservationsBatchDeleteController extends Controller
         });
 
         $literatureObservations->each(function ($literatureObservation) {
-            $literatureObservation->delete();
+            $this->observationDeletionService->deleteLiteratureObservation(
+                $literatureObservation,
+                auth()->user()
+            );
         });
 
         return response()->json(null, 204);

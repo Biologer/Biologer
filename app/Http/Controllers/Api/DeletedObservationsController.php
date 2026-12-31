@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\FieldObservation;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\FieldObservationResource;
+use App\Http\Resources\LiteratureObservationResource;
 use App\Http\Resources\TimedCountObservationResource;
 use App\Http\Resources\TransectCountObservationResource;
+use App\LiteratureObservation;
 use App\TimedCountObservation;
 use App\TransectCountObservation;
 use Illuminate\Http\Request;
@@ -22,6 +24,7 @@ class DeletedObservationsController extends Controller
         'field_observation' => FieldObservation::class,
         'timed_count' => TimedCountObservation::class,
         'transect_count' => TransectCountObservation::class,
+        'literature_observation' => LiteratureObservation::class,
     ];
 
     /**
@@ -33,6 +36,7 @@ class DeletedObservationsController extends Controller
         'field_observation' => FieldObservationResource::class,
         'timed_count' => TimedCountObservationResource::class,
         'transect_count' => TransectCountObservationResource::class,
+        'literature_observation' => LiteratureObservationResource::class,
     ];
 
     /**
@@ -55,6 +59,11 @@ class DeletedObservationsController extends Controller
             ->filter($request)
             ->latest('deleted_at')
             ->when(! $user->hasRole('admin'), function ($query) use ($user, $type) {
+                // Literature observations have no individual owner
+                if ($type === 'literature_observation') {
+                    return $query->whereRaw('1 = 0');
+                }
+
                 return $query->where(function ($query) use ($user, $type) {
                     if ($type === 'field_observation') {
                         $query->whereHas('observation', function ($observation) use ($user) {
@@ -88,6 +97,7 @@ class DeletedObservationsController extends Controller
         return match ($type) {
             'field_observation' => ['observation.taxon', 'observation.creator'],
             'timed_count' => ['creator', 'viewGroup.translations'],
+            'literature_observation' => ['observation.taxon', 'activity.causer'],
             default => ['creator'],
         };
     }

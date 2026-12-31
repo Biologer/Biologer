@@ -11,6 +11,8 @@
 
 <script>
 import ActivityLiteratureObservationCreated from './LiteratureObservationCreated'
+import ActivityLiteratureObservationDeleted from './LiteratureObservationDeleted'
+import ActivityLiteratureObservationRestored from './LiteratureObservationRestored'
 import ActivityLiteratureObservationUpdated from './LiteratureObservationUpdated'
 
 export default {
@@ -18,6 +20,8 @@ export default {
 
   components: {
     [ActivityLiteratureObservationCreated.name]: ActivityLiteratureObservationCreated,
+    [ActivityLiteratureObservationDeleted.name]: ActivityLiteratureObservationDeleted,
+    [ActivityLiteratureObservationRestored.name]: ActivityLiteratureObservationRestored,
     [ActivityLiteratureObservationUpdated.name]: ActivityLiteratureObservationUpdated
   },
 

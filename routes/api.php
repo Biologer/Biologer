@@ -273,11 +273,11 @@ Route::middleware(['auth:api', 'verified'])->group(function () {
 
     // Deleted observations
     Route::get('deleted-observations/{type}', [DeletedObservationsController::class, 'index'])
-        ->where('type', 'field_observation|timed_count|transect_count')
+        ->where('type', 'field_observation|timed_count|transect_count|literature_observation')
         ->name('api.deleted-observations.index');
 
     Route::post('deleted-observations/{type}/restore', [DeletedObservationsController::class, 'restore'])
-        ->where('type', 'field_observation|timed_count|transect_count')
+        ->where('type', 'field_observation|timed_count|transect_count|literature_observation')
         ->name('api.deleted-observations.restore');
 
     // Users

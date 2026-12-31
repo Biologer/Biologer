@@ -6,12 +6,14 @@
 
         <div class="level">
             <div class="level-left">
-                <div class="level-item">
-                    <a
-                        href="{{ route('admin.literature-observations.edit', $literatureObservation) }}"
-                        class="button is-primary is-outlined"
-                    >{{ __('buttons.edit') }}</a>
-                </div>
+                @unless ($literatureObservation->trashed())
+                    <div class="level-item">
+                        <a
+                            href="{{ route('admin.literature-observations.edit', $literatureObservation) }}"
+                            class="button is-primary is-outlined"
+                        >{{ __('buttons.edit') }}</a>
+                    </div>
+                @endunless
             </div>
         </div>
 

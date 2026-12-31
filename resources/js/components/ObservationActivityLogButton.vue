@@ -43,7 +43,8 @@ export default {
       const components = {
         field_observation: 'nz-field-observation-activity-log',
         timed_count: 'nz-timed-count-observation-activity-log',
-        transect_count: 'nz-transect-count-observation-activity-log'
+        transect_count: 'nz-transect-count-observation-activity-log',
+        literature_observation: 'nz-literature-observation-activity-log'
       }
 
       return components[this.type]

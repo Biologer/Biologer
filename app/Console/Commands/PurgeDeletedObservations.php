@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\FieldObservation;
+use App\LiteratureObservation;
 use App\TimedCountObservation;
 use App\TransectCountObservation;
 use Illuminate\Console\Command;
@@ -38,6 +39,7 @@ class PurgeDeletedObservations extends Command
         $fieldObservationsCount = 0;
         $timedCountsCount = 0;
         $transectCountsCount = 0;
+        $literatureObservationsCount = 0;
 
         // Field observations are purged first, so the children of a timed
         // count are already gone when the count itself is forced below.
@@ -70,9 +72,19 @@ class PurgeDeletedObservations extends Command
                 });
             });
 
+        LiteratureObservation::onlyTrashed()
+            ->where('deleted_at', '<', $cutoff)
+            ->chunkById(100, function ($literatureObservations) use (&$literatureObservationsCount) {
+                $literatureObservations->each(function ($literatureObservation) use (&$literatureObservationsCount) {
+                    $literatureObservation->forceDelete();
+                    $literatureObservationsCount++;
+                });
+            });
+
         $this->info(
             "Purged {$fieldObservationsCount} field observations, "
-            ."{$timedCountsCount} timed counts and {$transectCountsCount} transect counts."
+            ."{$timedCountsCount} timed counts and {$transectCountsCount} transect counts "
+            ."and {$literatureObservationsCount} literature observations."
         );
     }
 }

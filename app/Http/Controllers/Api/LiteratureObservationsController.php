@@ -6,10 +6,26 @@ use App\Http\Requests\StoreLiteratureObservation;
 use App\Http\Requests\UpdateLiteratureObservation;
 use App\Http\Resources\LiteratureObservationResource;
 use App\LiteratureObservation;
+use App\Services\ObservationDeletionService;
 use Illuminate\Http\Request;
 
 class LiteratureObservationsController
 {
+    /**
+     * @var \App\Services\ObservationDeletionService
+     */
+    protected $observationDeletionService;
+
+    /**
+     * Create a new controller instance.
+     *
+     * @param  \App\Services\ObservationDeletionService  $observationDeletionService
+     * @return void
+     */
+    public function __construct(ObservationDeletionService $observationDeletionService)
+    {
+        $this->observationDeletionService = $observationDeletionService;
+    }
     /**
      * Get literature observations.
      *
@@ -69,7 +85,10 @@ class LiteratureObservationsController
      */
     public function destroy(LiteratureObservation $literatureObservation)
     {
-        $literatureObservation->delete();
+        $this->observationDeletionService->deleteLiteratureObservation(
+            $literatureObservation,
+            auth()->user()
+        );
 
         return response()->json(null, 204);
     }

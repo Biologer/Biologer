@@ -162,6 +162,8 @@ final class BatchDeletingObservationsTest extends TestCase
 
         $response->assertNoContent();
 
+        // The deletion is soft, so the records can be restored.
+        $this->assertEquals(3, LiteratureObservation::onlyTrashed()->whereIn('id', $ids)->count());
         $this->assertEquals(0, LiteratureObservation::whereIn('id', $ids)->count());
     }
 
@@ -182,6 +184,7 @@ final class BatchDeletingObservationsTest extends TestCase
 
         $response->assertNoContent();
 
+        $this->assertEquals(2, LiteratureObservation::onlyTrashed()->whereIn('id', $ids)->count());
         $this->assertEquals(0, LiteratureObservation::whereIn('id', $ids)->count());
     }
 

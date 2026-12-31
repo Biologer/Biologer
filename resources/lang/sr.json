@@ -27,6 +27,7 @@
     "Are you sure you want to delete this record?": "Да ли сте сигурни да желите обрисати овај унос?",
     "This will remove all observations connected to this publications. Are you sure you want to delete this publication?": "Овим ћете обрисати и све налазе повезане са публикацијом. Да ли сте сигурни да желите обрисати ову публикацију?",
     "Record deleted": "Унос обрисан",
+    "The publication cannot be deleted while literature observations are linked to it.": "Не могу да обришем публикацију док год постоје повезани литературни подаци.",
     "You are about to approve checked observations.<br/>Those of them that cannot be approved, will not be approved.": "Покушавате да одобрите означене уносе.<br/>Они који не могу бити одобрени, неће бити одобрени.",
     "You are about to approve this field observation": "Покушавате да одобрите овај унос",
     "Observations have been approved": "Уноси су одобрени",

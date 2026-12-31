@@ -330,6 +330,7 @@ Route::group([
                 ->name('literature-observations.edit');
 
             Route::get('literature-observations/{literatureObservation}', [LiteratureObservationsController::class, 'show'])
+                ->withTrashed()
                 ->name('literature-observations.show');
 
             Route::get('publications', [PublicationsController::class, 'index'])
