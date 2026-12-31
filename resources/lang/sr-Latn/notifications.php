@@ -45,7 +45,7 @@ return [
     ],
 
     'observations' => [
-        'deleted_subject' => 'Obrisan nalaz',
+        'deleted_subject' => 'Obrisana stavka',
         'deleted_by_other_message' => 'Jedan od vaših nalaza je obrisao :causerName.',
         'deleted_by_other_message_with_taxon' => 'Vaš terenski nalaz taksona :taxonName je obrisao :causerName.',
         'action' => 'Kontrolna tabla',

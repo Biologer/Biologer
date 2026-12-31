@@ -45,7 +45,7 @@ return [
     ],
 
     'observations' => [
-        'deleted_subject' => 'Deleted Observation',
+        'deleted_subject' => 'Deleted Item',
         'deleted_by_other_message' => 'One of your observations has been deleted by :causerName.',
         'deleted_by_other_message_with_taxon' => 'Your field observation of :taxonName has been deleted by :causerName.',
         'action' => 'View Dashboard',
