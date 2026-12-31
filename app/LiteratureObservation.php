@@ -253,7 +253,7 @@ class LiteratureObservation extends Model implements FlatArrayable
         parent::boot();
 
         static::deleting(function ($model) {
-            $model->observation->delete();
+            optional($model->observation)->delete();
         });
     }
 }

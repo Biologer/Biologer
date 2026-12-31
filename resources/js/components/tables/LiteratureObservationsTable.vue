@@ -44,6 +44,16 @@
 
               <span>{{ trans('buttons.export') }}</span>
             </b-dropdown-item>
+
+            <b-dropdown-item
+              :disabled="!checkedRows.length"
+              @click="confirmBatchDelete"
+              v-if="deletable"
+            >
+              <b-icon icon="trash" class="has-text-danger" />
+
+              <span>{{ trans('buttons.delete') }}</span>
+            </b-dropdown-item>
           </b-dropdown>
         </div>
       </div>
@@ -341,6 +351,8 @@ export default {
     viewRoute: String,
     editRoute: String,
     deleteRoute: String,
+    deletable: Boolean,
+    batchDeleteRoute: String,
     empty: {
       type: String,
       default: 'Nothing here.'
@@ -370,6 +382,7 @@ export default {
       activityLog: [],
       showExportModal: false,
       exporting: false,
+      deleting: false,
     }
   },
 
@@ -383,7 +396,7 @@ export default {
     },
 
     hasActions() {
-      return this.exportable
+      return this.exportable || this.deletable
     },
 
     checkedIds() {
@@ -395,7 +408,7 @@ export default {
     },
 
     actionRunning() {
-      return this.exporting
+      return this.exporting || this.deleting
     },
 
     showing() {
@@ -524,6 +537,46 @@ export default {
 
         this.loadAsyncData()
       }).catch(error => { console.error(error) })
+    },
+
+    confirmBatchDelete() {
+      this.$buefy.dialog.confirm({
+        message: this.trans('You are about to delete checked observations.<br/>Those of them that cannot be deleted, will not be deleted.'),
+        confirmText: this.trans('buttons.delete'),
+        cancelText: this.trans('buttons.cancel'),
+        type: 'is-danger',
+        onConfirm: this.batchDelete.bind(this)
+      })
+    },
+
+    batchDelete() {
+      this.deleting = true
+
+      axios.post(route(this.batchDeleteRoute), {
+        literature_observation_ids: this.checkedIds
+      }).then(this.successfullyDeleted).catch(this.failedToDelete)
+    },
+
+    successfullyDeleted() {
+      this.checkedRows = []
+      this.deleting = false
+
+      this.$buefy.toast.open({
+        message: this.trans('Observations have been deleted'),
+        type: 'is-success'
+      })
+
+      this.loadAsyncData()
+    },
+
+    failedToDelete(error) {
+      this.deleting = false
+
+      this.$buefy.toast.open({
+        message: this.trans('Observations cannot be deleted'),
+        type: 'is-danger',
+        duration: 5000
+      })
     },
 
     editLink(row) {

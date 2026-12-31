@@ -17,11 +17,13 @@ use App\Http\Controllers\Api\ElevationController;
 use App\Http\Controllers\Api\ExportsController;
 use App\Http\Controllers\Api\FieldObservationExportsController;
 use App\Http\Controllers\Api\FieldObservationImportsController;
+use App\Http\Controllers\Api\FieldObservationsBatchDeleteController;
 use App\Http\Controllers\Api\FieldObservationsController;
 use App\Http\Controllers\Api\ForgotPasswordController;
 use App\Http\Controllers\Api\GroupTaxaController;
 use App\Http\Controllers\Api\LiteratureObservationExportsController;
 use App\Http\Controllers\Api\LiteratureObservationImportsController;
+use App\Http\Controllers\Api\LiteratureObservationsBatchDeleteController;
 use App\Http\Controllers\Api\LiteratureObservationsController;
 use App\Http\Controllers\Api\My\FieldObservationExportsController as MyFieldObservationExportsController;
 use App\Http\Controllers\Api\My\FieldObservationsController as MyFieldObservationsController;
@@ -170,6 +172,9 @@ Route::middleware(['auth:api', 'verified'])->group(function () {
     // Approved field observations
     Route::post('approved-field-observations/batch', [ApprovedFieldObservationsBatchController::class, 'store'])
         ->name('api.approved-field-observations-batch.store');
+
+    Route::post('field-observations/batch-delete', [FieldObservationsBatchDeleteController::class, 'store'])
+        ->name('api.field-observations-batch-delete.store');
 
     // Unidentifiable field observations
     Route::post('unidentifiable-field-observations/batch', [UnidentifiableFieldObservationsBatchController::class, 'store'])
@@ -400,6 +405,9 @@ Route::middleware(['auth:api', 'verified'])->group(function () {
     Route::delete('literature-observations/{literatureObservation}', [LiteratureObservationsController::class, 'destroy'])
         ->middleware('can:delete,literatureObservation')
         ->name('api.literature-observations.destroy');
+
+    Route::post('literature-observations/batch-delete', [LiteratureObservationsBatchDeleteController::class, 'store'])
+        ->name('api.literature-observations-batch-delete.store');
 
     // Literature observation exports
     Route::post('literature-observation-exports', [LiteratureObservationExportsController::class, 'store'])

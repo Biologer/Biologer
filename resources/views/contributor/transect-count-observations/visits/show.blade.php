@@ -7,6 +7,8 @@
             view-route="contributor.field-observations.show"
             edit-route="contributor.field-observations.edit"
             delete-route="api.field-observations.destroy"
+            deletable
+            batch-delete-route="api.field-observations-batch-delete.store"
             empty="{{ __('No data...') }}"
             :stages="{{ \App\Stage::all() }}"
             show-status

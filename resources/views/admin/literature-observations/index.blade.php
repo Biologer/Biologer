@@ -7,6 +7,8 @@
             view-route="admin.literature-observations.show"
             edit-route="admin.literature-observations.edit"
             delete-route="api.literature-observations.destroy"
+            deletable
+            batch-delete-route="api.literature-observations-batch-delete.store"
             empty="{{ __('No data...') }}"
             show-activity-log
             :stages="{{ \App\Stage::all() }}"

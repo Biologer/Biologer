@@ -74,6 +74,16 @@
 
               <span>{{ trans('buttons.export') }}</span>
             </b-dropdown-item>
+
+            <b-dropdown-item
+              :disabled="!checkedRows.length"
+              @click="confirmBatchDelete"
+              v-if="deletable"
+            >
+              <b-icon icon="trash" class="has-text-danger" />
+
+              <span>{{ trans('buttons.delete') }}</span>
+            </b-dropdown-item>
           </b-dropdown>
         </div>
       </div>
@@ -425,6 +435,8 @@ export default {
       approvable: Boolean,
       markableAsUnidentifiable: Boolean,
       movableToPending: Boolean,
+      deletable: Boolean,
+      batchDeleteRoute: String,
       showStatus: Boolean,
       showActivityLog: Boolean,
       showObserver: Boolean,
@@ -455,6 +467,7 @@ export default {
           approving: false,
           markingAsUnidentifiable: false,
           movingToPending: false,
+          deleting: false,
           activityLog: [],
           showExportModal: false
       }
@@ -473,11 +486,12 @@ export default {
       return this.approvable
         || this.markableAsUnidentifiable
         || this.movableToPending
+        || this.deletable
         || this.exportable
     },
 
     actionRunning() {
-      return this.approving || this.movingToPending || this.markingAsUnidentifiable
+      return this.approving || this.movingToPending || this.markingAsUnidentifiable || this.deleting
     },
 
     checkedIds() {
@@ -676,6 +690,46 @@ export default {
 
       this.$buefy.toast.open({
         message: this.trans('Observations cannot be approved'),
+        type: 'is-danger',
+        duration: 5000
+      })
+    },
+
+    confirmBatchDelete() {
+      this.$buefy.dialog.confirm({
+        message: this.trans('You are about to delete checked observations.<br/>Those of them that cannot be deleted, will not be deleted.'),
+        confirmText: this.trans('buttons.delete'),
+        cancelText: this.trans('buttons.cancel'),
+        type: 'is-danger',
+        onConfirm: this.batchDelete.bind(this)
+      })
+    },
+
+    batchDelete() {
+      this.deleting = true
+
+      axios.post(route(this.batchDeleteRoute), {
+        field_observation_ids: this.checkedIds
+      }).then(this.successfullyDeleted).catch(this.failedToDelete)
+    },
+
+    successfullyDeleted() {
+      this.checkedRows = []
+      this.deleting = false
+
+      this.$buefy.toast.open({
+        message: this.trans('Observations have been deleted'),
+        type: 'is-success'
+      })
+
+      this.loadAsyncData()
+    },
+
+    failedToDelete(error) {
+      this.deleting = false
+
+      this.$buefy.toast.open({
+        message: this.trans('Observations cannot be deleted'),
         type: 'is-danger',
         duration: 5000
       })
