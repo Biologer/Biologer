@@ -66,6 +66,7 @@ app.component('NzPublicationsTable', defineAsyncComponent(() => import('./compon
 app.component('NzTaxonomyTable', defineAsyncComponent(() => import('./components/tables/TaxonomyTable')))
 app.component('NzTimedCountObservationsTable', defineAsyncComponent(() => import('./components/tables/TimedCountObservationsTable')))
 app.component('NzTimedCountFieldObservationsTable', defineAsyncComponent(() => import('./components/tables/TimedCountFieldObservationsTable')))
+app.component('NzDeletedObservationsTable', defineAsyncComponent(() => import('./components/tables/DeletedObservationsTable')))
 
 app.component('NzRegistrationForm', defineAsyncComponent(() => import('./components/forms/RegistrationForm')))
 app.component('NzUserForm', defineAsyncComponent(() => import('./components/forms/UserForm')))

@@ -71,11 +71,13 @@ final class RestoreDeletedObservationTest extends TestCase
 
         $this->assertSoftDeleted('field_observations', ['id' => $fieldObservation->id]);
 
-        $response = $this->actingAs($admin)->post(
-            "/admin/deleted-observations/field_observation/{$fieldObservation->id}/restore"
-        );
+        Passport::actingAs($admin);
 
-        $response->assertRedirect();
+        $response = $this->postJson('/api/deleted-observations/field_observation/restore', [
+            'ids' => [$fieldObservation->id],
+        ]);
+
+        $response->assertOk();
 
         $this->assertFalse(
             FieldObservation::withTrashed()->find($fieldObservation->id)->trashed()
@@ -90,9 +92,13 @@ final class RestoreDeletedObservationTest extends TestCase
         $fieldObservation = ObservationFactory::createFieldObservation();
         $fieldObservation->delete();
 
-        $response = $this->actingAs(User::factory()->create())->post(
-            "/admin/deleted-observations/field_observation/{$fieldObservation->id}/restore"
-        );
+        $user = User::factory()->create();
+
+        Passport::actingAs($user);
+
+        $response = $this->postJson('/api/deleted-observations/field_observation/restore', [
+            'ids' => [$fieldObservation->id],
+        ]);
 
         $response->assertForbidden();
 
@@ -114,11 +120,13 @@ final class RestoreDeletedObservationTest extends TestCase
         $fieldObservation->observation->taxon()->associate($taxon)->save();
         $fieldObservation->delete();
 
-        $response = $this->actingAs($curator)->post(
-            "/admin/deleted-observations/field_observation/{$fieldObservation->id}/restore"
-        );
+        Passport::actingAs($curator);
 
-        $response->assertRedirect();
+        $response = $this->postJson('/api/deleted-observations/field_observation/restore', [
+            'ids' => [$fieldObservation->id],
+        ]);
+
+        $response->assertOk();
 
         $this->assertFalse(
             FieldObservation::withTrashed()->find($fieldObservation->id)->trashed()
@@ -137,9 +145,11 @@ final class RestoreDeletedObservationTest extends TestCase
         $fieldObservation = ObservationFactory::createFieldObservation();
         $fieldObservation->delete();
 
-        $response = $this->actingAs($curator)->post(
-            "/admin/deleted-observations/field_observation/{$fieldObservation->id}/restore"
-        );
+        Passport::actingAs($curator);
+
+        $response = $this->postJson('/api/deleted-observations/field_observation/restore', [
+            'ids' => [$fieldObservation->id],
+        ]);
 
         $response->assertForbidden();
 
@@ -162,11 +172,13 @@ final class RestoreDeletedObservationTest extends TestCase
         $timedCount = $this->makeTimedCount(User::factory()->create(), $group);
         $timedCount->delete();
 
-        $response = $this->actingAs($curator)->post(
-            "/admin/deleted-observations/timed_count/{$timedCount->id}/restore"
-        );
+        Passport::actingAs($curator);
 
-        $response->assertRedirect();
+        $response = $this->postJson('/api/deleted-observations/timed_count/restore', [
+            'ids' => [$timedCount->id],
+        ]);
+
+        $response->assertOk();
 
         $this->assertFalse(
             TimedCountObservation::withTrashed()->find($timedCount->id)->trashed()
@@ -185,9 +197,11 @@ final class RestoreDeletedObservationTest extends TestCase
         $timedCount = $this->makeTimedCount(User::factory()->create());
         $timedCount->delete();
 
-        $response = $this->actingAs($curator)->post(
-            "/admin/deleted-observations/timed_count/{$timedCount->id}/restore"
-        );
+        Passport::actingAs($curator);
+
+        $response = $this->postJson('/api/deleted-observations/timed_count/restore', [
+            'ids' => [$timedCount->id],
+        ]);
 
         $response->assertForbidden();
 
@@ -210,11 +224,13 @@ final class RestoreDeletedObservationTest extends TestCase
         $transectCount = $this->makeTransectCount(User::factory()->create(), $group);
         $transectCount->delete();
 
-        $response = $this->actingAs($curator)->post(
-            "/admin/deleted-observations/transect_count/{$transectCount->id}/restore"
-        );
+        Passport::actingAs($curator);
 
-        $response->assertRedirect();
+        $response = $this->postJson('/api/deleted-observations/transect_count/restore', [
+            'ids' => [$transectCount->id],
+        ]);
+
+        $response->assertOk();
 
         $this->assertFalse(
             TransectCountObservation::withTrashed()->find($transectCount->id)->trashed()
@@ -233,9 +249,11 @@ final class RestoreDeletedObservationTest extends TestCase
         $transectCount = $this->makeTransectCount(User::factory()->create());
         $transectCount->delete();
 
-        $response = $this->actingAs($curator)->post(
-            "/admin/deleted-observations/transect_count/{$transectCount->id}/restore"
-        );
+        Passport::actingAs($curator);
+
+        $response = $this->postJson('/api/deleted-observations/transect_count/restore', [
+            'ids' => [$transectCount->id],
+        ]);
 
         $response->assertForbidden();
 
@@ -245,7 +263,7 @@ final class RestoreDeletedObservationTest extends TestCase
     }
 
     #[Test]
-    public function owner_sees_only_own_deleted_observations_on_the_contributor_page(): void
+    public function owner_sees_only_own_deleted_observations(): void
     {
         $this->seed('RolesTableSeeder');
 
@@ -258,14 +276,16 @@ final class RestoreDeletedObservationTest extends TestCase
         $otherFieldObservation = ObservationFactory::createFieldObservation();
         $otherFieldObservation->delete();
 
-        $response = $this->actingAs($owner)->get('/contributor/deleted-observations');
+        Passport::actingAs($owner);
+
+        $response = $this->getJson('/api/deleted-observations/field_observation');
 
         $response->assertOk();
-        $response->assertViewHas('fieldObservations', function ($paginator) use ($ownFieldObservation, $otherFieldObservation) {
-            $ids = $paginator->pluck('id');
 
-            return $ids->contains($ownFieldObservation->id) && ! $ids->contains($otherFieldObservation->id);
-        });
+        $ids = collect($response->json('data'))->pluck('id');
+
+        $this->assertTrue($ids->contains($ownFieldObservation->id));
+        $this->assertFalse($ids->contains($otherFieldObservation->id));
     }
 
     #[Test]
@@ -279,11 +299,13 @@ final class RestoreDeletedObservationTest extends TestCase
         $fieldObservation->observation->update(['created_by_id' => $owner->id]);
         $fieldObservation->delete();
 
-        $response = $this->actingAs($owner)->post(
-            "/contributor/deleted-observations/field_observation/{$fieldObservation->id}/restore"
-        );
+        Passport::actingAs($owner);
 
-        $response->assertRedirect();
+        $response = $this->postJson('/api/deleted-observations/field_observation/restore', [
+            'ids' => [$fieldObservation->id],
+        ]);
+
+        $response->assertOk();
 
         $this->assertFalse(
             FieldObservation::withTrashed()->find($fieldObservation->id)->trashed()
@@ -298,9 +320,11 @@ final class RestoreDeletedObservationTest extends TestCase
         $fieldObservation = ObservationFactory::createFieldObservation();
         $fieldObservation->delete();
 
-        $response = $this->actingAs(User::factory()->create())->post(
-            "/contributor/deleted-observations/field_observation/{$fieldObservation->id}/restore"
-        );
+        Passport::actingAs(User::factory()->create());
+
+        $response = $this->postJson('/api/deleted-observations/field_observation/restore', [
+            'ids' => [$fieldObservation->id],
+        ]);
 
         $response->assertForbidden();
 
@@ -330,19 +354,24 @@ final class RestoreDeletedObservationTest extends TestCase
         $timedCountOutsideCuratorship = $this->makeTimedCount(User::factory()->create());
         $timedCountOutsideCuratorship->delete();
 
-        $response = $this->actingAs($curator)->get('/admin/deleted-observations');
+        Passport::actingAs($curator);
+
+        $response = $this->getJson('/api/deleted-observations/field_observation');
 
         $response->assertOk();
 
-        $response->assertViewHas('fieldObservations', function ($paginator) use ($curatedFieldObservation, $unrelatedFieldObservation) {
-            $ids = $paginator->pluck('id');
+        $ids = collect($response->json('data'))->pluck('id');
 
-            return $ids->contains($curatedFieldObservation->id) && ! $ids->contains($unrelatedFieldObservation->id);
-        });
+        $this->assertTrue($ids->contains($curatedFieldObservation->id));
+        $this->assertFalse($ids->contains($unrelatedFieldObservation->id));
 
-        $response->assertViewHas('timedCountObservations', function ($paginator) use ($timedCountOutsideCuratorship) {
-            return ! $paginator->pluck('id')->contains($timedCountOutsideCuratorship->id);
-        });
+        $response = $this->getJson('/api/deleted-observations/timed_count');
+
+        $response->assertOk();
+
+        $timedCountIds = collect($response->json('data'))->pluck('id');
+
+        $this->assertFalse($timedCountIds->contains($timedCountOutsideCuratorship->id));
     }
 
     #[Test]
@@ -358,17 +387,23 @@ final class RestoreDeletedObservationTest extends TestCase
         $timedCount = $this->makeTimedCount(User::factory()->create());
         $timedCount->delete();
 
-        $response = $this->actingAs($admin)->get('/admin/deleted-observations');
+        Passport::actingAs($admin);
+
+        $response = $this->getJson('/api/deleted-observations/field_observation');
 
         $response->assertOk();
 
-        $response->assertViewHas('fieldObservations', function ($paginator) use ($fieldObservation) {
-            return $paginator->pluck('id')->contains($fieldObservation->id);
-        });
+        $this->assertTrue(
+            collect($response->json('data'))->pluck('id')->contains($fieldObservation->id)
+        );
 
-        $response->assertViewHas('timedCountObservations', function ($paginator) use ($timedCount) {
-            return $paginator->pluck('id')->contains($timedCount->id);
-        });
+        $response = $this->getJson('/api/deleted-observations/timed_count');
+
+        $response->assertOk();
+
+        $this->assertTrue(
+            collect($response->json('data'))->pluck('id')->contains($timedCount->id)
+        );
     }
 
     #[Test]
@@ -430,11 +465,13 @@ final class RestoreDeletedObservationTest extends TestCase
 
         $timedCount->delete();
 
-        $response = $this->actingAs($admin)->post(
-            "/admin/deleted-observations/timed_count/{$timedCount->id}/restore"
-        );
+        Passport::actingAs($admin);
 
-        $response->assertRedirect();
+        $response = $this->postJson('/api/deleted-observations/timed_count/restore', [
+            'ids' => [$timedCount->id],
+        ]);
+
+        $response->assertOk();
 
         $this->assertFalse(
             TimedCountObservation::withTrashed()->find($timedCount->id)->trashed()
@@ -459,11 +496,13 @@ final class RestoreDeletedObservationTest extends TestCase
 
         $timedCount->delete();
 
-        $response = $this->actingAs($admin)->post(
-            "/admin/deleted-observations/timed_count/{$timedCount->id}/restore"
-        );
+        Passport::actingAs($admin);
 
-        $response->assertRedirect();
+        $response = $this->postJson('/api/deleted-observations/timed_count/restore', [
+            'ids' => [$timedCount->id],
+        ]);
+
+        $response->assertOk();
 
         $descriptions = FieldObservation::withTrashed()
             ->find($fieldObservation->id)

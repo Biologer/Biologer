@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\FieldObservation;
 use App\Taxon;
 use App\TimedCountObservation;
 use App\TransectCountObservation;
@@ -292,40 +293,122 @@ final class ViewDeletedObservationTest extends TestCase
     }
 
     #[Test]
-    public function contributor_deleted_observations_page_renders_view_and_activity_icons(): void
+    public function contributor_deleted_observations_page_renders_the_tables(): void
     {
         $user = User::factory()->create();
-
-        $fieldObservation = ObservationFactory::createFieldObservation([
-            'created_by_id' => $user->id,
-        ]);
-        $fieldObservation->delete();
 
         $response = $this->actingAs($user)->get('/contributor/deleted-observations');
 
         $response->assertOk();
-        $response->assertSee('fa-eye');
-        $response->assertSee(
-            route('contributor.deleted-observations.activity', ['field_observation', $fieldObservation->id])
-        );
+        $response->assertSee('nz-deleted-observations-table');
+        $response->assertSee('api.deleted-observations.index');
+        $response->assertSee('contributor.deleted-observations.activity');
     }
 
     #[Test]
-    public function admin_deleted_observations_page_renders_view_and_activity_icons(): void
+    public function admin_deleted_observations_page_renders_the_tables(): void
     {
         $this->seed('RolesTableSeeder');
 
         $admin = User::factory()->create()->assignRoles('admin');
 
-        $fieldObservation = ObservationFactory::createFieldObservation();
-        $fieldObservation->delete();
-
         $response = $this->actingAs($admin)->get('/admin/deleted-observations');
 
         $response->assertOk();
-        $response->assertSee('fa-eye');
-        $response->assertSee(
-            route('admin.deleted-observations.activity', ['field_observation', $fieldObservation->id])
+        $response->assertSee('nz-deleted-observations-table');
+        $response->assertSee('api.deleted-observations.index');
+        $response->assertSee('admin.deleted-observations.activity');
+    }
+
+    #[Test]
+    public function admin_can_bulk_restore_multiple_deleted_observations(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $admin = User::factory()->create()->assignRoles('admin');
+
+        $first = ObservationFactory::createFieldObservation();
+        $first->delete();
+
+        $second = ObservationFactory::createFieldObservation();
+        $second->delete();
+
+        Passport::actingAs($admin);
+
+        $response = $this->postJson('/api/deleted-observations/field_observation/restore', [
+            'ids' => [$first->id, $second->id],
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonCount(2, 'data');
+
+        $this->assertFalse(
+            FieldObservation::withTrashed()->find($first->id)->trashed()
         );
+        $this->assertFalse(
+            FieldObservation::withTrashed()->find($second->id)->trashed()
+        );
+    }
+
+    #[Test]
+    public function restore_rejects_unknown_ids(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $admin = User::factory()->create()->assignRoles('admin');
+
+        Passport::actingAs($admin);
+
+        $response = $this->postJson('/api/deleted-observations/field_observation/restore', [
+            'ids' => [12345],
+        ]);
+
+        $response->assertNotFound();
+    }
+
+    #[Test]
+    public function deleted_field_observations_can_be_sorted_by_taxon_name(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $admin = User::factory()->create()->assignRoles('admin');
+
+        $firstTaxon = Taxon::factory()->create(['name' => 'Aaa taxon']);
+        $secondTaxon = Taxon::factory()->create(['name' => 'Zzz taxon']);
+
+        $first = ObservationFactory::createFieldObservation();
+        $first->observation->taxon()->associate($secondTaxon)->save();
+        $first->delete();
+
+        $second = ObservationFactory::createFieldObservation();
+        $second->observation->taxon()->associate($firstTaxon)->save();
+        $second->delete();
+
+        Passport::actingAs($admin);
+
+        $response = $this->getJson('/api/deleted-observations/field_observation?sort_by=taxon_name.asc');
+
+        $response->assertOk();
+
+        $ids = collect($response->json('data'))->pluck('id');
+
+        $this->assertSame(
+            [$second->id, $first->id],
+            $ids->values()->all()
+        );
+    }
+
+    #[Test]
+    public function deleted_observations_cannot_be_listed_by_an_invalid_type(): void
+    {
+        $this->seed('RolesTableSeeder');
+
+        $admin = User::factory()->create()->assignRoles('admin');
+
+        Passport::actingAs($admin);
+
+        $response = $this->getJson('/api/deleted-observations/literature_observation');
+
+        $response->assertNotFound();
     }
 }

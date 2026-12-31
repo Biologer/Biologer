@@ -14,6 +14,10 @@ class TransectCountObservationResource extends JsonResource
      */
     public function toArray($request)
     {
-        return parent::toArray($request);
+        $transectCountObservation = parent::toArray($request);
+
+        $transectCountObservation['deleted_at'] = $this->deleted_at;
+
+        return $transectCountObservation;
     }
 }

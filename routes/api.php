@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\Curator\PendingObservationExportsController;
 use App\Http\Controllers\Api\Curator\PendingObservationsController;
 use App\Http\Controllers\Api\Curator\UnidentifiableObservationExportsController;
 use App\Http\Controllers\Api\Curator\UnidentifiableObservationsController;
+use App\Http\Controllers\Api\DeletedObservationsController;
 use App\Http\Controllers\Api\ElevationController;
 use App\Http\Controllers\Api\ExportsController;
 use App\Http\Controllers\Api\FieldObservationExportsController;
@@ -264,6 +265,15 @@ Route::middleware(['auth:api', 'verified'])->group(function () {
     Route::delete('transect-visits/{transectVisit}', [TransectVisitsController::class, 'destroy'])
         ->middleware('can:delete,transectVisit')
         ->name('api.transect-visits.destroy');
+
+    // Deleted observations
+    Route::get('deleted-observations/{type}', [DeletedObservationsController::class, 'index'])
+        ->where('type', 'field_observation|timed_count|transect_count')
+        ->name('api.deleted-observations.index');
+
+    Route::post('deleted-observations/{type}/restore', [DeletedObservationsController::class, 'restore'])
+        ->where('type', 'field_observation|timed_count|transect_count')
+        ->name('api.deleted-observations.restore');
 
     // Users
     Route::get('users', [UsersController::class, 'index'])

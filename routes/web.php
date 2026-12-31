@@ -195,9 +195,6 @@ Route::group([
             Route::get('deleted-observations/{type}/{id}/activity', [DeletedObservationsController::class, 'activity'])
                 ->name('deleted-observations.activity');
 
-            Route::post('deleted-observations/{type}/{id}/restore', [DeletedObservationsController::class, 'restore'])
-                ->name('deleted-observations.restore');
-
             // Transect count observations
 
             Route::get('transect-count-observations', [TransectCountObservationsController::class, 'index'])
@@ -382,10 +379,6 @@ Route::group([
             Route::get('deleted-observations/{type}/{id}/activity', [AdminDeletedObservationsController::class, 'activity'])
                 ->middleware('role:curator,admin')
                 ->name('deleted-observations.activity');
-
-            Route::post('deleted-observations/{type}/{id}/restore', [AdminDeletedObservationsController::class, 'restore'])
-                ->middleware('role:curator,admin')
-                ->name('deleted-observations.restore');
         });
     });
 });
