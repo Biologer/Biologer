@@ -1,6 +1,6 @@
 <template>
   <div class="deleted-observations-table">
-    <div class="level">
+    <div class="level" v-if="!coordinated">
       <div class="level-left"></div>
 
       <div class="level-right">
@@ -184,6 +184,16 @@ export default {
     NzSortableColumnHeader
   },
 
+  inject: {
+    // The coordinator is provided by the NzDeletedObservationsList
+    // wrapper, which renders the page level actions menu. When the
+    // table is used outside of the wrapper, it falls back to its own
+    // restore button.
+    deletedObservationsCoordinator: {
+      default: null
+    }
+  },
+
   props: {
     // One of: field_observation, timed_count, transect_count.
     type: {
@@ -231,6 +241,10 @@ export default {
   },
 
   computed: {
+    coordinated() {
+      return !!this.deletedObservationsCoordinator
+    },
+
     isFieldObservation() {
       return this.type === 'field_observation'
     },
@@ -274,9 +288,27 @@ export default {
     }
   },
 
+  watch: {
+    checkedRows(rows) {
+      if (this.deletedObservationsCoordinator) {
+        this.deletedObservationsCoordinator.setChecked(this.type, rows.map((row) => row.id))
+      }
+    }
+  },
+
   created() {
     this.restoreState()
     this.loadAsyncData()
+
+    if (this.deletedObservationsCoordinator) {
+      this.deletedObservationsCoordinator.register(this.type, (ids) => this.restore(ids))
+    }
+  },
+
+  unmounted() {
+    if (this.deletedObservationsCoordinator) {
+      this.deletedObservationsCoordinator.unregister(this.type)
+    }
   },
 
   methods: {
@@ -356,7 +388,7 @@ export default {
     restore(ids) {
       this.restoring = true
 
-      axios.post(route(this.restoreRoute, this.type), { ids }).then(() => {
+      return axios.post(route(this.restoreRoute, this.type), { ids }).then(() => {
         this.checkedRows = []
         this.restoring = false
 
