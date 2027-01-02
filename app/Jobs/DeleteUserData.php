@@ -69,17 +69,17 @@ class DeleteUserData implements ShouldQueue
             // observation rows, photos (including the physical files), the
             // activity log and the microphotography photos with them; timed
             // counts force delete their child field observations one by one.
-            FieldObservation::with('observation')->whereHas('observation', function ($q) use ($user) {
+            FieldObservation::withTrashed()->with('observation')->whereHas('observation', function ($q) use ($user) {
                 $q->where('created_by_id', $user->id);
             })->each(function ($fieldObservation) {
                 $fieldObservation->forceDelete();
             });
 
-            TimedCountObservation::where('created_by_id', $user->id)->each(function ($timedCount) {
+            TimedCountObservation::withTrashed()->where('created_by_id', $user->id)->each(function ($timedCount) {
                 $timedCount->forceDelete();
             });
 
-            TransectCountObservation::where('created_by_id', $user->id)->each(function ($transectCount) {
+            TransectCountObservation::withTrashed()->where('created_by_id', $user->id)->each(function ($transectCount) {
                 $transectCount->forceDelete();
             });
 
