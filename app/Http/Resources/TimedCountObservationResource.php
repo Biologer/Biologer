@@ -29,7 +29,6 @@ class TimedCountObservationResource extends JsonResource
         ];
 
         $timedCountObservation['field_observations'] = FieldObservationResource::collection($this->whenLoaded('fieldObservations'));
-        $timedCountObservation['deleted'] = $this->trashed();
         $timedCountObservation['deleted_at'] = $this->deleted_at;
 
         return $timedCountObservation;

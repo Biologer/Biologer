@@ -113,10 +113,8 @@ final class DeleteFieldObservationTest extends TestCase
         $response = $this->getJson('/api/my/field-observations?trashed=1');
 
         $response->assertOk();
-        $response->assertJsonFragment([
-            'id' => $fieldObservation->id,
-            'deleted' => true,
-        ]);
+        $response->assertJsonFragment(['id' => $fieldObservation->id]);
+        $this->assertNotNull($response->json('data.0.deleted_at'));
     }
 
     #[Test]
